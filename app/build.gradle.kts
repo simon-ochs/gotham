@@ -10,12 +10,12 @@ plugins {
 
 android {
     namespace = "com.aurox.gotham"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.aurox.gotham"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 8
         versionName = "1.1.0"
 
