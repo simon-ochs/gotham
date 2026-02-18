@@ -155,6 +155,9 @@ fun AddEditVehicleScreen(
                     placeholder = { Text(stringResource(R.string.vehicle_nickname_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words
+                    ),
                     enabled = !state.isLoading,
                     colors = textFieldColors,
                     shape = RoundedCornerShape(12.dp)
