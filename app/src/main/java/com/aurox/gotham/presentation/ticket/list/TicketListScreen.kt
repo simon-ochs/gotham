@@ -170,11 +170,15 @@ fun TicketListScreen(
                 item {
                     TotalAmountCard(totalAmount = state.totalAmountOwed)
                 }
+
                 if (state.tickets.isEmpty()) {
                     item {
                         EmptyTicketsCard()
                     }
                 } else {
+                    item {
+                        Hint()
+                    }
                     items(state.tickets, key = { it.summonsNumber }) { ticket ->
                         TicketCard(
                             ticket = ticket,
@@ -469,6 +473,19 @@ private fun TotalAmountCard(totalAmount: Double) {
             )
         }
     }
+}
+
+@Composable
+private fun Hint() {
+    Text(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 9.dp),
+        text = "Tap a ticket to view details",
+        textAlign = TextAlign.Center,
+        color = GoldenYellow,
+        style = MaterialTheme.typography.bodySmall
+    )
 }
 
 @Composable
