@@ -18,17 +18,18 @@ Status: Accepted
 - **Geocoding:** NYC Planning Labs GeoSearch via Retrofit, after normalizing street names (`EAST 81 STREET` to `E 81 St`).
 - **Schema:** Nullable `address`, `latitude`, `longitude` plus `locationStatus` (`PENDING`, `RESOLVED`, `FAILED`) on the ticket table. Requires a Room migration and a migration test.
 - **When it runs:** Inside the existing daily sync worker, only for tickets not yet `RESOLVED`. Unpublished tickets are retried for about 14 days, then marked `FAILED`.
-- **Map:** Google Maps Compose with maps-utils clustering. API key in `local.properties`. A top-bar action on the home screen opens one map of all vehicles' tickets. A pin tap opens the existing ticket detail screen. A "N tickets not shown" note covers tickets without coordinates.
+- **Map:** Google Maps Compose. API key in `local.properties`. A list/map toggle on the tickets screen shows the filtered tickets. A pin info window tap opens the existing ticket detail screen, which has a "View on map" action. A "N tickets in view" note shows the count on screen.
 - **No fallbacks in v1:** No precinct centroids and no camera-intersection parsing. Tickets that fail to match or geocode have no pin.
 - **Measure first:** Debug builds log per-ticket outcomes (address found, geocoded, failed). Fallbacks are added only if the real miss rate justifies them.
 
 ## Delivery
 
-- Step 1: Data and enrichment (Room migration, fiscal-year lookup, geocoding, sync integration, tests).
-- Step 2: Map UI (Maps Compose, clustering, entry point, unmapped note).
+- Step 1: Data and enrichment (Room migration, fiscal-year lookup, geocoding, sync integration, tests). Done.
+- Step 2: Map UI (Maps Compose, tickets screen toggle, view on map from ticket detail, in-view count). Done.
 
 ## Follow-ups
 
+- Marker clustering, or one pin per address, since tickets at the same address currently stack.
 - Parse camera intersection strings into cross-street geocode queries, if the logs show it matters.
 - Precinct centroid fallback, if the logs show it matters. It would also give #20 an area key.
 - Revisit a shared backend if server-side features arrive, such as summons images.
