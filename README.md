@@ -3,8 +3,8 @@
 A native Android app (Kotlin) that tracks NYC parking tickets via the NYC Open Data API. Users can register up to 5 vehicles, receive notifications when new tickets appear, and get reminded about unpaid tickets.
 
 <p align="center">
-  <img src="assets/store-listing/v1/2.png" width="30%" alt="Home screen listing tracked vehicles and the total amount owed">
   <img src="assets/store-listing/v1/3.png" width="30%" alt="Tickets screen with new tickets highlighted">
+  <img src="assets/store-listing/v1/7.png" width="30%" alt="Sample summons image for a ticket">
   <img src="assets/store-listing/v1/6.png" width="30%" alt="Map of ticket locations">
 </p>
 
