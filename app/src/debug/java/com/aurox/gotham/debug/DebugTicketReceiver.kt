@@ -8,6 +8,7 @@ import com.aurox.gotham.data.local.dao.TicketDao
 import com.aurox.gotham.data.local.dao.VehicleDao
 import com.aurox.gotham.data.local.entity.TicketEntity
 import com.aurox.gotham.domain.model.Ticket
+import com.aurox.gotham.domain.usecase.location.EnrichTicketLocationsUseCase
 import com.aurox.gotham.domain.usecase.ticket.GetDeadlineReminderDataUseCase
 import com.aurox.gotham.domain.usecase.ticket.GetUnpaidReminderDataUseCase
 import com.aurox.gotham.util.notification.NotificationHelper
@@ -31,6 +32,7 @@ class DebugTicketReceiver : BroadcastReceiver() {
         fun notificationHelper(): NotificationHelper
         fun vehicleDao(): VehicleDao
         fun ticketDao(): TicketDao
+        fun enrichTicketLocationsUseCase(): EnrichTicketLocationsUseCase
         fun getUnpaidReminderDataUseCase(): GetUnpaidReminderDataUseCase
         fun getDeadlineReminderDataUseCase(): GetDeadlineReminderDataUseCase
     }
@@ -42,7 +44,27 @@ class DebugTicketReceiver : BroadcastReceiver() {
             ACTION_TEST_TICKET -> handleTestTicket(context, intent)
             ACTION_TRIGGER_UNPAID_REMINDER -> handleTriggerUnpaidReminder(context)
             ACTION_TRIGGER_DEADLINE_REMINDER -> handleTriggerDeadlineReminder(context)
+            ACTION_TRIGGER_ENRICH -> handleTriggerEnrich(context)
             else -> return
+        }
+    }
+
+    private fun handleTriggerEnrich(context: Context) {
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            DebugTicketEntryPoint::class.java
+        )
+
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                entryPoint.enrichTicketLocationsUseCase()()
+                Log.d(TAG, "Location enrichment finished")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to enrich locations", e)
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 
@@ -212,6 +234,7 @@ class DebugTicketReceiver : BroadcastReceiver() {
         private const val TAG = "DebugTicket"
         private const val ACTION_TEST_TICKET = "com.aurox.gotham.debug.TEST_TICKET"
         private const val ACTION_TRIGGER_UNPAID_REMINDER = "com.aurox.gotham.debug.TRIGGER_UNPAID_REMINDER"
+        private const val ACTION_TRIGGER_ENRICH = "com.aurox.gotham.debug.TRIGGER_ENRICH"
         private const val ACTION_TRIGGER_DEADLINE_REMINDER = "com.aurox.gotham.debug.TRIGGER_DEADLINE_REMINDER"
         private const val EXTRA_PLATE = "plate"
         private const val EXTRA_TICKET_COUNT = "ticket_count"

@@ -12,6 +12,11 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) FileInputStream(file).use { load(it) }
+}
+
 android {
     namespace = "com.aurox.gotham"
     compileSdk = 36
@@ -24,6 +29,7 @@ android {
         versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["mapsApiKey"] = localProperties.getProperty("MAPS_API_KEY", "")
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -108,6 +114,11 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.7.6")
+
+    // Maps
+    implementation("com.google.maps.android:maps-compose:4.4.1")
+    implementation("com.google.maps.android:maps-compose-utils:4.4.1")
+    implementation("com.google.android.gms:play-services-maps:18.2.0")
 
     // Hilt
     implementation("com.google.dagger:hilt-android:2.50")

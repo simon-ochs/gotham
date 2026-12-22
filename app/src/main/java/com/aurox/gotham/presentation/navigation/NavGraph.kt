@@ -152,6 +152,7 @@ fun NavGraph(
             )
         }
 
+
         composable(
             route = Screen.TicketList.route,
             arguments = listOf(
@@ -161,6 +162,16 @@ fun NavGraph(
                     defaultValue = null
                 },
                 navArgument(Screen.TicketList.ARG_STATUS_FILTER) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument(Screen.TicketList.ARG_VIEW_MODE) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument(Screen.TicketList.ARG_FOCUS) {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null

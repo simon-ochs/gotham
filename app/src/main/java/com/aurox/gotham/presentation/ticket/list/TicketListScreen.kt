@@ -16,8 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -63,6 +65,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurox.gotham.R
 import com.aurox.gotham.domain.model.Ticket
+import com.aurox.gotham.presentation.map.TicketMap
 import com.aurox.gotham.presentation.theme.DarkerCardBackground
 import com.aurox.gotham.presentation.theme.GoldenYellow
 import com.aurox.gotham.util.Constants.PAYABLE_TICKET_AGE_DAYS
@@ -137,6 +140,14 @@ fun TicketListScreen(
                     containerColor = MaterialTheme.colorScheme.background
                 ),
                 actions = {
+                    val isMap = state.viewMode == TicketViewMode.MAP
+                    IconButton(onClick = viewModel::onToggleViewMode) {
+                        Icon(
+                            if (isMap) Icons.AutoMirrored.Filled.ViewList else Icons.Default.Map,
+                            contentDescription = stringResource(if (isMap) R.string.list_view else R.string.map_title),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                     IconButton(onClick = { showFilterSheet = true }) {
                         Icon(
                             Icons.Default.FilterList,
@@ -156,7 +167,16 @@ fun TicketListScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
-        Box(
+        if (state.viewMode == TicketViewMode.MAP) {
+            TicketMap(
+                tickets = state.tickets,
+                focusSummons = state.focusSummons,
+                onTicketClick = onTicketClick,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            )
+        } else Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)

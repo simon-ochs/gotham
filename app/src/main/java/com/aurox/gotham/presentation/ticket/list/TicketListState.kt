@@ -15,6 +15,8 @@ enum class TicketStatusFilter(val displayName: String) {
     UNPAID("Unpaid")
 }
 
+enum class TicketViewMode { LIST, MAP }
+
 data class TicketListState(
     val tickets: List<Ticket> = emptyList(),
     val isLoading: Boolean = false,
@@ -27,5 +29,7 @@ data class TicketListState(
     val availableVehicles: List<Vehicle> = emptyList(),
     val showOlderUnresolved: Boolean = false,
     val hiddenOlderUnresolvedCount: Int = 0,
-    val totalAmountOwed: Double = 0.0
+    val totalAmountOwed: Double = 0.0,
+    val viewMode: TicketViewMode = TicketViewMode.LIST,
+    val focusSummons: String? = null
 )

@@ -39,10 +39,19 @@ class TicketListViewModel @Inject constructor(
         ?.let { filterName -> TicketStatusFilter.entries.find { it.name == filterName } }
         ?: TicketStatusFilter.ALL
 
+    private val initialViewMode: TicketViewMode =
+        if (savedStateHandle.get<String>(Screen.TicketList.ARG_VIEW_MODE) == TicketViewMode.MAP.name) {
+            TicketViewMode.MAP
+        } else {
+            TicketViewMode.LIST
+        }
+
     private val _state = MutableStateFlow(
         TicketListState(
             selectedVehicleId = initialVehicleId,
-            selectedStatusFilter = initialStatusFilter
+            selectedStatusFilter = initialStatusFilter,
+            viewMode = initialViewMode,
+            focusSummons = savedStateHandle.get<String>(Screen.TicketList.ARG_FOCUS)
         )
     )
     val state: StateFlow<TicketListState> = _state.asStateFlow()
@@ -119,6 +128,15 @@ class TicketListViewModel @Inject constructor(
                 tickets = applyFilters(allTickets, it.selectedTypeFilter, it.selectedStatusFilter, vehicleId, it.showOlderUnresolved),
                 totalAmountOwed = calculateTotalAmountOwed(allTickets, vehicleId, it.showOlderUnresolved),
                 hiddenOlderUnresolvedCount = countHiddenOlderUnresolved(allTickets, it.selectedTypeFilter, vehicleId)
+            )
+        }
+    }
+
+    fun onToggleViewMode() {
+        _state.update {
+            it.copy(
+                viewMode = if (it.viewMode == TicketViewMode.LIST) TicketViewMode.MAP else TicketViewMode.LIST,
+                focusSummons = null
             )
         }
     }

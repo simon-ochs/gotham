@@ -87,4 +87,9 @@
     <string name="home_add_new">+ Add New</string>
     <string name="home_add_vehicle">Add Vehicle</string>
     <string name="home_view_tickets">View Tickets</string>
+    <string name="map_title">Map view</string>
+    <string name="list_view">List view</string>
+    <string name="map_unmapped_note">%1$d tickets not shown</string>
+    <string name="map_unmapped_note_one">1 ticket not shown</string>
+    <string name="map_empty">No tickets with a location yet</string>
 </resources>
