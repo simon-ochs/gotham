@@ -8,9 +8,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -22,27 +26,23 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
-import com.google.maps.android.clustering.ClusterItem
-import com.google.maps.android.clustering.algo.NonHierarchicalDistanceBasedAlgorithm
-import com.google.maps.android.clustering.algo.PreCachingAlgorithmDecorator
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.clustering.Clustering
-import com.google.maps.android.compose.clustering.rememberClusterManager
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberMarkerState
 
 private val NYC_CENTER = LatLng(40.7128, -74.0060)
-private const val CLUSTER_DISTANCE = 20
+private const val MAX_AUTO_ZOOM = 16f
+private const val MAX_ZOOM = 21f
 
-private class PinItem(val ticket: Ticket, lat: Double, lng: Double) : ClusterItem {
-    private val position = LatLng(lat, lng)
-    override fun getPosition() = position
-    override fun getTitle() = ticket.formattedViolation
-    override fun getSnippet() = listOfNotNull(
+private class PinItem(val ticket: Ticket, lat: Double, lng: Double) {
+    val position = LatLng(lat, lng)
+    val snippet = listOfNotNull(
         ticket.address,
         "${ticket.formattedIssueDate} · ${ticket.formattedEffectiveAmountDue} due"
     ).joinToString("\n")
-    override fun getZIndex() = 0f
 }
 
 private fun Ticket.toPin(): PinItem? {
@@ -65,49 +65,43 @@ fun TicketMap(
         position = CameraPosition.fromLatLngZoom(NYC_CENTER, 10f)
     }
 
-    val currentOnTicketClick by rememberUpdatedState(onTicketClick)
-    LaunchedEffect(items, focusSummons) {
-        if (items.isEmpty()) return@LaunchedEffect
+    var mapLoaded by remember { mutableStateOf(false) }
+    var maxZoom by remember { mutableFloatStateOf(MAX_AUTO_ZOOM) }
+    LaunchedEffect(items, focusSummons, mapLoaded) {
+        if (!mapLoaded || items.isEmpty()) return@LaunchedEffect
         val focus = items.firstOrNull { it.ticket.summonsNumber == focusSummons }
         val update = when {
-            focus != null -> CameraUpdateFactory.newLatLngZoom(focus.position, 17f)
+            focus != null -> CameraUpdateFactory.newLatLngZoom(focus.position, MAX_AUTO_ZOOM)
             items.size == 1 -> CameraUpdateFactory.newLatLngZoom(items.first().position, 15f)
             else -> CameraUpdateFactory.newLatLngBounds(
                 LatLngBounds.builder().apply { items.forEach { include(it.position) } }.build(),
                 120
             )
         }
+        maxZoom = MAX_AUTO_ZOOM
+        withFrameNanos { }
         runCatching { cameraPositionState.move(update) }
+        maxZoom = MAX_ZOOM
     }
 
     Box(modifier) {
         GoogleMap(
             modifier = Modifier.matchParentSize(),
             cameraPositionState = cameraPositionState,
+            onMapLoaded = { mapLoaded = true },
+            properties = MapProperties(maxZoomPreference = maxZoom),
             uiSettings = MapUiSettings(zoomControlsEnabled = false, mapToolbarEnabled = false),
         ) {
-            val clusterManager = rememberClusterManager<PinItem>()
-            LaunchedEffect(clusterManager) {
-                clusterManager ?: return@LaunchedEffect
-                clusterManager.setAlgorithm(
-                    PreCachingAlgorithmDecorator(
-                        NonHierarchicalDistanceBasedAlgorithm<PinItem>().apply {
-                            maxDistanceBetweenClusteredItems = CLUSTER_DISTANCE
-                        }
+            items.forEach { item ->
+                key(item.ticket.summonsNumber) {
+                    Marker(
+                        state = rememberMarkerState(position = item.position),
+                        title = item.ticket.formattedViolation,
+                        snippet = item.snippet,
+                        onInfoWindowClick = { onTicketClick(item.ticket.summonsNumber) },
                     )
-                )
-                clusterManager.setOnClusterClickListener { cluster ->
-                    val bounds = LatLngBounds.builder()
-                        .apply { cluster.items.forEach { include(it.position) } }
-                        .build()
-                    runCatching { cameraPositionState.move(CameraUpdateFactory.newLatLngBounds(bounds, 150)) }
-                    true
-                }
-                clusterManager.setOnClusterItemInfoWindowClickListener {
-                    currentOnTicketClick(it.ticket.summonsNumber)
                 }
             }
-            clusterManager?.let { Clustering(items = items, clusterManager = it) }
         }
 
         val note = when {
