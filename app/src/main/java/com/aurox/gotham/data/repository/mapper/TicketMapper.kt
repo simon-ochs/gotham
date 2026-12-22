@@ -2,6 +2,7 @@ package com.aurox.gotham.data.repository.mapper
 
 import com.aurox.gotham.data.local.entity.TicketEntity
 import com.aurox.gotham.data.remote.dto.TicketDto
+import com.aurox.gotham.domain.model.LocationStatus
 import com.aurox.gotham.domain.model.Ticket
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -25,6 +26,11 @@ fun TicketEntity.toDomain(): Ticket {
         penaltyAmount = penaltyAmount,
         interestAmount = interestAmount,
         paymentAmount = paymentAmount,
+        address = address,
+        latitude = latitude,
+        longitude = longitude,
+        locationStatus = runCatching { LocationStatus.valueOf(locationStatus) }
+            .getOrDefault(LocationStatus.PENDING),
         isNew = isNew,
         isPaidOverride = isPaidOverride,
         paidOverrideAt = paidOverrideAt,
@@ -49,6 +55,10 @@ fun Ticket.toEntity(): TicketEntity {
         penaltyAmount = penaltyAmount,
         interestAmount = interestAmount,
         paymentAmount = paymentAmount,
+        address = address,
+        latitude = latitude,
+        longitude = longitude,
+        locationStatus = locationStatus.name,
         isNew = isNew,
         isPaidOverride = isPaidOverride,
         paidOverrideAt = paidOverrideAt,

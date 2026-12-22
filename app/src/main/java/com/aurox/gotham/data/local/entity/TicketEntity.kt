@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.aurox.gotham.domain.model.LocationStatus
 
 @Entity(
     tableName = "tickets",
@@ -64,6 +65,18 @@ data class TicketEntity(
 
     @ColumnInfo(name = "payment_amount")
     val paymentAmount: Double?,
+
+    @ColumnInfo(name = "address")
+    val address: String? = null,
+
+    @ColumnInfo(name = "latitude")
+    val latitude: Double? = null,
+
+    @ColumnInfo(name = "longitude")
+    val longitude: Double? = null,
+
+    @ColumnInfo(name = "location_status", defaultValue = "PENDING")
+    val locationStatus: String = LocationStatus.PENDING.name,
 
     @ColumnInfo(name = "is_new")
     val isNew: Boolean = true,

@@ -3,7 +3,12 @@ package com.aurox.gotham.util
 object Constants {
     // API
     const val NYC_OPEN_DATA_BASE_URL = "https://data.cityofnewyork.us/resource/"
+    const val GEOSEARCH_BASE_URL = "https://geosearch.planninglabs.nyc/v2/"
     const val API_TIMEOUT_SECONDS = 30L
+
+    // Location enrichment
+    const val LOCATION_RETRY_DAYS = 14L
+    const val LOCATION_QUERY_BATCH_SIZE = 50
 
     // Database
     const val DATABASE_NAME = "gotham_db"

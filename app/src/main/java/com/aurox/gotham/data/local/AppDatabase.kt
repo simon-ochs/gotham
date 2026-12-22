@@ -11,8 +11,8 @@ import com.aurox.gotham.data.local.entity.VehicleEntity
 
 @Database(
     entities = [VehicleEntity::class, TicketEntity::class, DeadlineReminderEventEntity::class],
-    version = 7,
-    exportSchema = false
+    version = 8,
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun vehicleDao(): VehicleDao

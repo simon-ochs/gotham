@@ -8,10 +8,12 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.aurox.gotham.domain.usecase.sync.CheckForNewTicketsUseCase
+import com.aurox.gotham.domain.usecase.location.EnrichTicketLocationsUseCase
 import com.aurox.gotham.util.Constants
 import com.aurox.gotham.util.notification.NotificationHelper
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -20,6 +22,7 @@ class TicketCheckWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted workerParams: WorkerParameters,
     private val checkForNewTicketsUseCase: CheckForNewTicketsUseCase,
+    private val enrichTicketLocationsUseCase: EnrichTicketLocationsUseCase,
     private val notificationHelper: NotificationHelper,
     private val dataStore: DataStore<Preferences>
 ) : CoroutineWorker(appContext, workerParams) {
@@ -37,6 +40,9 @@ class TicketCheckWorker @AssistedInject constructor(
                     if (newTickets.isNotEmpty() && notificationsEnabled) {
                         notificationHelper.showNewTicketsNotification(newTickets)
                     }
+
+                    runCatching { enrichTicketLocationsUseCase() }
+                        .onFailure { if (it is CancellationException) throw it }
 
                     Result.success()
                 }

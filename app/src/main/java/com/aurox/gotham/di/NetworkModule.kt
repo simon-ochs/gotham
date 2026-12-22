@@ -2,6 +2,7 @@ package com.aurox.gotham.di
 
 import com.squareup.moshi.Moshi
 import com.aurox.gotham.BuildConfig
+import com.aurox.gotham.data.remote.GeoSearchApi
 import com.aurox.gotham.data.remote.NycOpenDataApi
 import com.aurox.gotham.util.Constants
 import dagger.Module
@@ -13,6 +14,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
@@ -56,6 +58,26 @@ object NetworkModule {
             .client(okHttpClient)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
+    }
+
+    @Provides
+    @Singleton
+    @Named("geosearch")
+    fun provideGeoSearchRetrofit(
+        okHttpClient: OkHttpClient,
+        moshi: Moshi
+    ): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(Constants.GEOSEARCH_BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideGeoSearchApi(@Named("geosearch") retrofit: Retrofit): GeoSearchApi {
+        return retrofit.create(GeoSearchApi::class.java)
     }
 
     @Provides

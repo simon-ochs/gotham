@@ -228,5 +228,25 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+    val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE tickets ADD COLUMN address TEXT")
+            db.execSQL("ALTER TABLE tickets ADD COLUMN latitude REAL")
+            db.execSQL("ALTER TABLE tickets ADD COLUMN longitude REAL")
+            db.execSQL(
+                """
+                ALTER TABLE tickets
+                ADD COLUMN location_status TEXT NOT NULL DEFAULT 'PENDING'
+                """.trimIndent()
+            )
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(
+        MIGRATION_3_4,
+        MIGRATION_4_5,
+        MIGRATION_5_6,
+        MIGRATION_6_7,
+        MIGRATION_7_8
+    )
 }

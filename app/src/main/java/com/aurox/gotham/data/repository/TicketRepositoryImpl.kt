@@ -124,7 +124,11 @@ class TicketRepositoryImpl @Inject constructor(
                             isNew = existingTicket.isNew,
                             isPaidOverride = if (sourcePaid) false else existingTicket.isPaidOverride,
                             paidOverrideAt = if (sourcePaid) null else existingTicket.paidOverrideAt,
-                            firstSeenAt = existingTicket.firstSeenAt
+                            firstSeenAt = existingTicket.firstSeenAt,
+                            address = existingTicket.address,
+                            latitude = existingTicket.latitude,
+                            longitude = existingTicket.longitude,
+                            locationStatus = existingTicket.locationStatus
                         )
                         ticketDao.updateTicket(updatedTicket)
                     }

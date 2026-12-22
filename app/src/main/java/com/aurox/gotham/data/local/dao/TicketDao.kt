@@ -59,6 +59,25 @@ interface TicketDao {
         paidOverrideAt: Long?
     )
 
+    @Query("SELECT * FROM tickets WHERE location_status = 'PENDING'")
+    suspend fun getTicketsPendingLocation(): List<TicketEntity>
+
+    @Query("""
+        UPDATE tickets
+        SET address = :address,
+            latitude = :latitude,
+            longitude = :longitude,
+            location_status = :status
+        WHERE summons_number = :summonsNumber
+    """)
+    suspend fun updateLocation(
+        summonsNumber: String,
+        address: String?,
+        latitude: Double?,
+        longitude: Double?,
+        status: String
+    )
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTicket(ticket: TicketEntity): Long
 
