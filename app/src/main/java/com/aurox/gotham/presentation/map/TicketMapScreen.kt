@@ -60,7 +60,6 @@ fun TicketMap(
     modifier: Modifier = Modifier,
 ) {
     val items = remember(tickets) { tickets.mapNotNull { it.toPin() } }
-    val unmappedCount = tickets.size - items.size
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(NYC_CENTER, 10f)
     }
@@ -104,25 +103,27 @@ fun TicketMap(
             }
         }
 
+        val cameraPosition = cameraPositionState.position
+        val inView = if (cameraPosition.zoom < 0f) 0 else cameraPositionState.projection?.visibleRegion?.latLngBounds
+            ?.let { bounds -> items.count { bounds.contains(it.position) } }
+            ?: items.size
         val note = when {
-            tickets.isEmpty() || items.isEmpty() && unmappedCount == 0 -> stringResource(R.string.map_empty)
-            unmappedCount == 1 -> stringResource(R.string.map_unmapped_note_one)
-            unmappedCount > 1 -> stringResource(R.string.map_unmapped_note, unmappedCount)
-            else -> null
+            items.isEmpty() -> stringResource(R.string.map_empty)
+            inView == 0 -> stringResource(R.string.map_none_in_view)
+            inView == 1 -> stringResource(R.string.map_in_view_one)
+            else -> stringResource(R.string.map_in_view, inView)
         }
-        if (note != null) {
-            Surface(
-                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                tonalElevation = 4.dp,
-            ) {
-                Text(
-                    text = note,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+        Surface(
+            modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            tonalElevation = 4.dp,
+        ) {
+            Text(
+                text = note,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }

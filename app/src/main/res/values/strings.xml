@@ -90,7 +90,8 @@
     <string name="map_title">Map view</string>
     <string name="ticket_view_on_map">View on map</string>
     <string name="list_view">List view</string>
-    <string name="map_unmapped_note">%1$d tickets not shown</string>
-    <string name="map_unmapped_note_one">1 ticket not shown</string>
+    <string name="map_in_view">%1$d tickets in view</string>
+    <string name="map_in_view_one">1 ticket in view</string>
+    <string name="map_none_in_view">No tickets in view</string>
     <string name="map_empty">No tickets with a location yet</string>
 </resources>
