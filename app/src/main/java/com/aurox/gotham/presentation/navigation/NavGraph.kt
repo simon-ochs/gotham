@@ -227,6 +227,11 @@ fun NavGraph(
             TicketDetailScreen(
                 onBack = {
                     navController.navigateUp()
+                },
+                onViewOnMap = { summonsNumber ->
+                    navController.navigate(
+                        Screen.TicketList.createRoute(viewMode = "MAP", focus = summonsNumber)
+                    )
                 }
             )
         }

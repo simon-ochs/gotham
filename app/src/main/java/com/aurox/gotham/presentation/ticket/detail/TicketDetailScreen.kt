@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -23,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurox.gotham.R
+import com.aurox.gotham.domain.model.LocationStatus
 import com.aurox.gotham.presentation.theme.BlueAccent
 import com.aurox.gotham.presentation.theme.GoldenYellow
 
@@ -46,6 +49,7 @@ import com.aurox.gotham.presentation.theme.GoldenYellow
 @Composable
 fun TicketDetailScreen(
     onBack: () -> Unit,
+    onViewOnMap: (String) -> Unit,
     viewModel: TicketDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -135,7 +139,7 @@ fun TicketDetailScreen(
                             label = stringResource(R.string.ticket_time),
                             value = ticket.formattedIssueTime
                         )
-                        ticket.violationLocation?.let {
+                        (ticket.violationLocation ?: ticket.address)?.let {
                             DetailRow(
                                 label = stringResource(R.string.ticket_location),
                                 value = it
@@ -185,6 +189,28 @@ fun TicketDetailScreen(
                             } else {
                                 stringResource(R.string.ticket_mark_paid_local)
                             },
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                }
+
+                if (ticket.locationStatus == LocationStatus.RESOLVED &&
+                    ticket.latitude != null && ticket.longitude != null
+                ) {
+                    OutlinedButton(
+                        onClick = { onViewOnMap(ticket.summonsNumber) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Map,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.ticket_view_on_map),
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
