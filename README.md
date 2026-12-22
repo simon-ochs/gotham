@@ -9,6 +9,7 @@ Gotham is a native Android app (Kotlin) that tracks NYC parking tickets via the 
 - Push notifications for new tickets
 - Periodic unpaid reminders
 - Payment deadline reminders
+- Map of ticket locations, from the tickets screen
 - Offline support with local caching
 
 ## Build
@@ -18,6 +19,8 @@ Gotham is a native Android app (Kotlin) that tracks NYC parking tickets via the 
 ./gradlew installDebug      # Install on connected device
 ./gradlew test              # Unit tests
 ```
+
+The map needs a Google Maps API key (Maps SDK for Android). Add `MAPS_API_KEY=<key>` to `local.properties`.
 
 Release builds (`assembleRelease`) require a local `keystore.properties`.
 
