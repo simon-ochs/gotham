@@ -12,6 +12,8 @@
     <string name="error_rate_limit">Rate limit exceeded. Please try again later.</string>
     <string name="error_unknown">An unexpected error occurred</string>
 
+    <string name="nav_parking">Parking</string>
+
     <!-- Vehicle -->
     <string name="vehicle_list_title">Vehicles</string>
     <string name="vehicle_add_title">Add Vehicle</string>

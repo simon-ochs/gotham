@@ -47,6 +47,15 @@ class GothamApplication : Application(), Configuration.Provider {
             description = "Periodic reminders for unpaid tickets"
         }
 
+        val parkingChannel = NotificationChannel(
+            Constants.NOTIFICATION_CHANNEL_PARKING_ID,
+            Constants.NOTIFICATION_CHANNEL_PARKING_NAME,
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Alerts to move your car before street cleaning"
+        }
+
+        notificationManager.createNotificationChannel(parkingChannel)
         notificationManager.createNotificationChannel(ticketsChannel)
         notificationManager.createNotificationChannel(remindersChannel)
     }

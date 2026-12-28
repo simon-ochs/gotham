@@ -4,6 +4,7 @@ import com.squareup.moshi.Moshi
 import com.aurox.gotham.BuildConfig
 import com.aurox.gotham.data.remote.GeoSearchApi
 import com.aurox.gotham.data.remote.NycOpenDataApi
+import com.aurox.gotham.data.remote.ParkingApi
 import com.aurox.gotham.util.Constants
 import dagger.Module
 import dagger.Provides
@@ -84,5 +85,11 @@ object NetworkModule {
     @Singleton
     fun provideNycOpenDataApi(retrofit: Retrofit): NycOpenDataApi {
         return retrofit.create(NycOpenDataApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideParkingApi(retrofit: Retrofit): ParkingApi {
+        return retrofit.create(ParkingApi::class.java)
     }
 }

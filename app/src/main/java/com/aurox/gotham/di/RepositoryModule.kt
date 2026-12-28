@@ -1,6 +1,8 @@
 package com.aurox.gotham.di
 
 import com.aurox.gotham.data.repository.TicketRepositoryImpl
+import com.aurox.gotham.data.parking.ParkingRepositoryImpl
+import com.aurox.gotham.domain.repository.ParkingRepository
 import com.aurox.gotham.data.repository.TicketLocationRepositoryImpl
 import com.aurox.gotham.data.repository.VehicleRepositoryImpl
 import com.aurox.gotham.domain.repository.TicketLocationRepository
@@ -33,4 +35,8 @@ abstract class RepositoryModule {
     abstract fun bindTicketRepository(
         ticketRepositoryImpl: TicketRepositoryImpl
     ): TicketRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindParkingRepository(impl: ParkingRepositoryImpl): ParkingRepository
 }

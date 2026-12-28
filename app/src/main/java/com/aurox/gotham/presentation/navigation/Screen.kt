@@ -27,6 +27,7 @@ sealed class Screen(val route: String) {
         const val ARG_VIEW_MODE = "viewMode"
         const val ARG_FOCUS = "focus"
     }
+    data object Parking : Screen("parking")
     data object Settings : Screen("settings")
 
     data object AddEditVehicle : Screen("add_edit_vehicle/{vehicleId}") {

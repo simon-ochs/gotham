@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -31,6 +32,7 @@ import com.aurox.gotham.R
 import com.aurox.gotham.data.worker.WorkManagerScheduler
 import com.aurox.gotham.presentation.home.HomeScreen
 import com.aurox.gotham.presentation.onboarding.OnboardingScreen
+import com.aurox.gotham.presentation.parking.ParkingScreen
 import com.aurox.gotham.presentation.settings.SettingsScreen
 import com.aurox.gotham.presentation.ticket.detail.TicketDetailScreen
 import com.aurox.gotham.presentation.ticket.list.TicketListScreen
@@ -48,6 +50,7 @@ fun NavGraph(
 
     val showBottomBar = currentRoute in listOf(
         Screen.Home.route,
+        Screen.Parking.route,
         Screen.Settings.route
     ) || currentRoute?.startsWith("ticket_list") == true
 
@@ -81,6 +84,24 @@ fun NavGraph(
                             )
                         },
                         label = { Text(stringResource(R.string.nav_home)) },
+                        colors = navItemColors
+                    )
+                    NavigationBarItem(
+                        selected = currentRoute == Screen.Parking.route,
+                        onClick = {
+                            if (currentRoute != Screen.Parking.route) {
+                                navController.navigate(Screen.Parking.route) {
+                                    popUpTo(Screen.Home.route)
+                                }
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                Icons.Default.LocalParking,
+                                contentDescription = stringResource(R.string.nav_parking)
+                            )
+                        },
+                        label = { Text(stringResource(R.string.nav_parking)) },
                         colors = navItemColors
                     )
                     NavigationBarItem(
@@ -234,6 +255,10 @@ fun NavGraph(
                     )
                 }
             )
+        }
+
+        composable(Screen.Parking.route) {
+            ParkingScreen()
         }
 
         composable(Screen.Settings.route) {
