@@ -5,7 +5,7 @@ import com.aurox.gotham.data.location.FiscalYearDatasets
 import com.aurox.gotham.data.remote.ParkingApi
 import com.aurox.gotham.domain.model.AlternateSideRule
 import com.aurox.gotham.domain.model.DayHistory
-import com.aurox.gotham.domain.model.ParkingLocation
+import com.aurox.gotham.domain.model.ParkingAddress
 import com.aurox.gotham.domain.parking.TicketHistogram
 import com.aurox.gotham.domain.parking.TicketQuery
 import com.aurox.gotham.domain.repository.TicketHistoryRepository
@@ -20,9 +20,9 @@ class TicketHistoryRepositoryImpl @Inject constructor(
     private val clock: Clock
 ) : TicketHistoryRepository {
 
-    override suspend fun ticketHistory(location: ParkingLocation, rule: AlternateSideRule): List<DayHistory> {
+    override suspend fun ticketHistory(address: ParkingAddress, rule: AlternateSideRule): List<DayHistory> {
         val today = LocalDate.now(clock)
-        val county = when (AddressFormatter.boroughFor(location.borough)) {
+        val county = when (AddressFormatter.boroughFor(address.borough)) {
             "Manhattan" -> "'NY','MN'"
             "Bronx" -> "'BX'"
             "Brooklyn" -> "'K','BK','Kings'"
@@ -33,8 +33,8 @@ class TicketHistoryRepositoryImpl @Inject constructor(
         val where = listOfNotNull(
             "violation_code='21'",
             county?.let { "violation_county in($it)" },
-            "upper(street_name) in(${quoted(TicketQuery.streetVariants(location.street))})",
-            "house_number in(${quoted(TicketQuery.nearbyHouseNumbers(location.houseNumber))})"
+            "upper(street_name) in(${quoted(TicketQuery.streetVariants(address.street))})",
+            "house_number in(${quoted(TicketQuery.nearbyHouseNumbers(address.houseNumber))})"
         ).joinToString(" AND ")
         val tickets = listOfNotNull(
             FiscalYearDatasets.datasetIdFor(today),

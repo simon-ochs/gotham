@@ -19,12 +19,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +54,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurox.gotham.R
+import com.aurox.gotham.domain.model.SpotStatus
+import com.aurox.gotham.presentation.spot.SpotFormat
 import com.aurox.gotham.presentation.theme.BlueAccent
 import com.aurox.gotham.presentation.theme.DarkerCardBackground
 import com.aurox.gotham.presentation.theme.GoldenYellow
@@ -63,10 +67,13 @@ import java.util.Locale
 fun HomeScreen(
     onNavigateToAddVehicle: () -> Unit,
     onNavigateToEditVehicle: (Long) -> Unit,
+    onNavigateToSpot: (Long) -> Unit,
+    onNavigateToSaveSpot: (Long) -> Unit,
     onNavigateToTickets: (Long?) -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val spots by viewModel.spots.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val pullToRefreshState = rememberPullToRefreshState()
 
@@ -171,10 +178,17 @@ fun HomeScreen(
                     }
                 } else {
                     items(state.vehicles, key = { it.vehicle.id }) { vehicleSummary ->
+                        val vehicleId = vehicleSummary.vehicle.id
+                        val spot = spots?.get(vehicleId)
                         VehicleCard(
                             vehicleSummary = vehicleSummary,
-                            onCardClick = { onNavigateToTickets(vehicleSummary.vehicle.id) },
-                            onEdit = { onNavigateToEditVehicle(vehicleSummary.vehicle.id) }
+                            spotLoaded = spots != null,
+                            spot = spot,
+                            onSpotClick = {
+                                if (spot != null) onNavigateToSpot(vehicleId) else onNavigateToSaveSpot(vehicleId)
+                            },
+                            onTicketsClick = { onNavigateToTickets(vehicleId) },
+                            onEdit = { onNavigateToEditVehicle(vehicleId) }
                         )
                     }
                 }
@@ -224,15 +238,16 @@ private fun TotalBalanceCard(totalBalance: Double) {
 @Composable
 private fun VehicleCard(
     vehicleSummary: VehicleWithTicketSummary,
-    onCardClick: () -> Unit,
+    spotLoaded: Boolean,
+    spot: SpotStatus?,
+    onSpotClick: () -> Unit,
+    onTicketsClick: () -> Unit,
     onEdit: () -> Unit
 ) {
     val vehicle = vehicleSummary.vehicle
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onCardClick),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
@@ -241,14 +256,11 @@ private fun VehicleCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .clickable(enabled = spotLoaded, onClick = onSpotClick)
+                .padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 16.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = vehicle.displayName,
                         style = MaterialTheme.typography.titleMedium.copy(
@@ -264,39 +276,56 @@ private fun VehicleCard(
                         )
                     }
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = String.format(Locale.US, "$%.2f", vehicleSummary.amountDue),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = GoldenYellow
-                    )
-                    Text(
-                        text = "${vehicleSummary.openTicketCount} ${if (vehicleSummary.openTicketCount == 1) "open" else "open"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = stringResource(R.string.vehicle_edit_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Spacer(modifier = Modifier.height(8.dp))
+            if (spot != null) {
+                Text(
+                    text = SpotFormat.answer(spot),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = GoldenYellow
+                )
+                Text(
+                    text = "${SpotFormat.street(spot.spot.blockFace.street)}, " +
+                        SpotFormat.side(spot.spot.blockFace.side).lowercase(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else if (spotLoaded) {
                 Button(
-                    onClick = onEdit,
+                    onClick = onSpotClick,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = GoldenYellow,
                         contentColor = Color.Black
                     )
                 ) {
-                    Text(stringResource(R.string.vehicle_edit_title))
+                    Text(stringResource(R.string.home_parked_here))
                 }
             }
+        }
+        HorizontalDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onTicketsClick)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = vehicleSummary.openTicketCount.let { "$it unpaid ticket${if (it == 1) "" else "s"}" },
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = String.format(Locale.US, "$%.2f", vehicleSummary.amountDue),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }

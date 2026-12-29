@@ -1,7 +1,11 @@
 package com.aurox.gotham.domain.parking
 
+import com.aurox.gotham.domain.model.Coordinates
 import kotlin.math.PI
+import kotlin.math.atan
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
@@ -30,5 +34,14 @@ object StatePlane {
         val rho = A * f * t(rad(latitude)).pow(n)
         val theta = n * rad(longitude + 74.0)
         return (FALSE_EASTING + rho * sin(theta)) / US_FOOT to (rho0 - rho * cos(theta)) / US_FOOT
+    }
+
+    fun toLatLon(x: Double, y: Double): Coordinates {
+        val east = x * US_FOOT - FALSE_EASTING
+        val north = rho0 - y * US_FOOT
+        val t = (hypot(east, north) / (A * f)).pow(1 / n)
+        var phi = PI / 2 - 2 * atan(t)
+        repeat(6) { phi = PI / 2 - 2 * atan(t * ((1 - E * sin(phi)) / (1 + E * sin(phi))).pow(E / 2)) }
+        return Coordinates(phi * 180 / PI, atan2(east, north) / n * 180 / PI - 74.0)
     }
 }

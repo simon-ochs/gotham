@@ -52,6 +52,29 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate8To9_addsParkedSpotsDeletedWithTheirVehicle() {
+        helper.createDatabase(TEST_DB, 8).apply {
+            execSQL(
+                "INSERT INTO vehicles (id, license_plate, state, nickname, created_at, updated_at) " +
+                    "VALUES (1, 'ABC1234', 'NY', NULL, 0, 0)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 9, true, Migrations.MIGRATION_8_9)
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL(
+            "INSERT INTO parked_spots (vehicle_id, latitude, longitude, street, from_street, to_street, " +
+                "side, rules, ticket_times) VALUES (1, 40.7, -73.9, '1 AVENUE', 'A', 'B', 'E', '[]', '[]')"
+        )
+        fun spots() = db.query("SELECT COUNT(*) FROM parked_spots").use { it.moveToFirst(); it.getInt(0) }
+
+        assertEquals(1, spots())
+        db.execSQL("DELETE FROM vehicles WHERE id = 1")
+        assertEquals(0, spots())
+    }
+
     private companion object {
         const val TEST_DB = "migration-test"
     }

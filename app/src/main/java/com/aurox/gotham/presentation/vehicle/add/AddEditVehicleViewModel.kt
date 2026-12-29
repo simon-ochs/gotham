@@ -150,7 +150,8 @@ class AddEditVehicleViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true, error = null) }
             try {
                 deleteVehicleUseCase(vehicleId)
-                _state.update { it.copy(isLoading = false, isDeleted = true) }
+                val wasLast = getVehiclesUseCase().first().isEmpty()
+                _state.update { it.copy(isLoading = false, isDeleted = true, wasLastVehicle = wasLast) }
             } catch (e: Exception) {
                 _state.update {
                     it.copy(

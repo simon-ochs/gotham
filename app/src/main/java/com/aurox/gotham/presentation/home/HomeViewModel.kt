@@ -3,16 +3,22 @@ package com.aurox.gotham.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aurox.gotham.domain.model.Vehicle
+import com.aurox.gotham.domain.model.SpotStatus
+import com.aurox.gotham.domain.parking.AlertScheduler
+import com.aurox.gotham.domain.repository.SuspensionRepository
+import com.aurox.gotham.domain.usecase.parking.ObserveSpotStatusUseCase
 import com.aurox.gotham.domain.usecase.sync.RefreshTicketsUseCase
 import com.aurox.gotham.domain.usecase.ticket.GetUnseenTicketCountUseCase
 import com.aurox.gotham.domain.usecase.vehicle.DeleteVehicleUseCase
 import com.aurox.gotham.domain.usecase.vehicle.GetVehiclesWithTicketSummaryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -22,14 +28,25 @@ class HomeViewModel @Inject constructor(
     private val getVehiclesWithTicketSummaryUseCase: GetVehiclesWithTicketSummaryUseCase,
     private val getUnseenTicketCountUseCase: GetUnseenTicketCountUseCase,
     private val refreshTicketsUseCase: RefreshTicketsUseCase,
-    private val deleteVehicleUseCase: DeleteVehicleUseCase
+    private val deleteVehicleUseCase: DeleteVehicleUseCase,
+    observeSpotStatus: ObserveSpotStatusUseCase,
+    private val suspensions: SuspensionRepository,
+    private val alerts: AlertScheduler
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
+    /** Null until loaded, so a card never offers to save a spot that already exists. */
+    val spots: StateFlow<Map<Long, SpotStatus>?> = observeSpotStatus()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     init {
         loadData()
+        viewModelScope.launch {
+            suspensions.refresh()
+            alerts.reschedule()
+        }
     }
 
     private fun loadData() {

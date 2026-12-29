@@ -58,7 +58,7 @@ import com.aurox.gotham.presentation.theme.GoldenYellow
 fun AddEditVehicleScreen(
     onNavigateBack: () -> Unit,
     onVehicleSaved: (Boolean) -> Unit,
-    onVehicleDeleted: () -> Unit = {},
+    onVehicleDeleted: (wasLastVehicle: Boolean) -> Unit = {},
     viewModel: AddEditVehicleViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -83,7 +83,7 @@ fun AddEditVehicleScreen(
 
     LaunchedEffect(state.isDeleted) {
         if (state.isDeleted) {
-            onVehicleDeleted()
+            onVehicleDeleted(state.wasLastVehicle)
         }
     }
 

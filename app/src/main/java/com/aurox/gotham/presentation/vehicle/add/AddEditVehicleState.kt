@@ -10,5 +10,6 @@ data class AddEditVehicleState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val isSaved: Boolean = false,
-    val isDeleted: Boolean = false
+    val isDeleted: Boolean = false,
+    val wasLastVehicle: Boolean = false
 )

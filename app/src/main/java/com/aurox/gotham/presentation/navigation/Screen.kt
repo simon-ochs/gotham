@@ -27,7 +27,18 @@ sealed class Screen(val route: String) {
         const val ARG_VIEW_MODE = "viewMode"
         const val ARG_FOCUS = "focus"
     }
-    data object Parking : Screen("parking")
+    data object Spot : Screen("spot/{vehicleId}") {
+        fun createRoute(vehicleId: Long): String = "spot/$vehicleId"
+
+        const val ARG_VEHICLE_ID = "vehicleId"
+    }
+
+    data object SaveSpot : Screen("save_spot/{vehicleId}") {
+        fun createRoute(vehicleId: Long): String = "save_spot/$vehicleId"
+
+        const val ARG_VEHICLE_ID = "vehicleId"
+    }
+
     data object Settings : Screen("settings")
 
     data object AddEditVehicle : Screen("add_edit_vehicle/{vehicleId}") {

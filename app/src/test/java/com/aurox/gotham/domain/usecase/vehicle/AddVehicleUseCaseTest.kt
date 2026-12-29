@@ -1,5 +1,6 @@
 package com.aurox.gotham.domain.usecase.vehicle
 
+import com.aurox.gotham.domain.repository.TicketRepository
 import com.aurox.gotham.domain.repository.VehicleRepository
 import com.aurox.gotham.domain.util.Result
 import com.aurox.gotham.testutil.createVehicle
@@ -15,12 +16,14 @@ import org.junit.Test
 class AddVehicleUseCaseTest {
 
     private lateinit var vehicleRepository: VehicleRepository
+    private lateinit var ticketRepository: TicketRepository
     private lateinit var useCase: AddVehicleUseCase
 
     @Before
     fun setup() {
         vehicleRepository = mockk()
-        useCase = AddVehicleUseCase(vehicleRepository)
+        ticketRepository = mockk(relaxUnitFun = true)
+        useCase = AddVehicleUseCase(vehicleRepository, ticketRepository)
     }
 
     @Test
@@ -90,13 +93,39 @@ class AddVehicleUseCaseTest {
         coEvery {
             vehicleRepository.existsByPlateAndState("ABC1234", "NY", 42L)
         } returns false
-        coEvery { vehicleRepository.insertVehicle(any()) } returns 42L
+        coEvery { vehicleRepository.getVehicleById(42L) } returns createVehicle(id = 42L, licensePlate = "ABC1234")
+        coEvery { vehicleRepository.updateVehicle(any()) } returns Unit
 
         val result = useCase(createVehicle(id = 42L, licensePlate = "ABC1234"))
 
         assertTrue(result is Result.Success)
         assertEquals(42L, (result as Result.Success).data)
         coVerify(exactly = 0) { vehicleRepository.canAddVehicle() }
+    }
+
+    @Test
+    fun `edit updates in place and keeps tickets and creation time`() = runTest {
+        val existing = createVehicle(id = 42L, licensePlate = "ABC1234").copy(createdAt = 5L)
+        coEvery { vehicleRepository.existsByPlateAndState("ABC1234", "NY", 42L) } returns false
+        coEvery { vehicleRepository.getVehicleById(42L) } returns existing
+        coEvery { vehicleRepository.updateVehicle(any()) } returns Unit
+
+        useCase(existing.copy(nickname = "New name", createdAt = 99L))
+
+        coVerify { vehicleRepository.updateVehicle(match { it.nickname == "New name" && it.createdAt == 5L }) }
+        coVerify(exactly = 0) { vehicleRepository.insertVehicle(any()) }
+        coVerify(exactly = 0) { ticketRepository.deleteTicketsForVehicle(any()) }
+    }
+
+    @Test
+    fun `changing the plate drops the old plate's tickets`() = runTest {
+        coEvery { vehicleRepository.existsByPlateAndState("XYZ9876", "NY", 42L) } returns false
+        coEvery { vehicleRepository.getVehicleById(42L) } returns createVehicle(id = 42L, licensePlate = "ABC1234")
+        coEvery { vehicleRepository.updateVehicle(any()) } returns Unit
+
+        useCase(createVehicle(id = 42L, licensePlate = "XYZ9876"))
+
+        coVerify { ticketRepository.deleteTicketsForVehicle(42L) }
     }
 
     @Test

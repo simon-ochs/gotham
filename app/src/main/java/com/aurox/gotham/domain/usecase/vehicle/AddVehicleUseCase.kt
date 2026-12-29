@@ -1,13 +1,15 @@
 package com.aurox.gotham.domain.usecase.vehicle
 
 import com.aurox.gotham.domain.model.Vehicle
+import com.aurox.gotham.domain.repository.TicketRepository
 import com.aurox.gotham.domain.repository.VehicleRepository
 import com.aurox.gotham.domain.util.NetworkError
 import com.aurox.gotham.domain.util.Result
 import javax.inject.Inject
 
 class AddVehicleUseCase @Inject constructor(
-    private val vehicleRepository: VehicleRepository
+    private val vehicleRepository: VehicleRepository,
+    private val ticketRepository: TicketRepository
 ) {
     suspend operator fun invoke(vehicle: Vehicle): Result<Long> {
         return try {
@@ -39,10 +41,18 @@ class AddVehicleUseCase @Inject constructor(
                 )
             }
 
-            val vehicleId = vehicleRepository.insertVehicle(
-                vehicle.copy(licensePlate = normalizedPlate)
-            )
-            Result.Success(vehicleId)
+            val normalized = vehicle.copy(licensePlate = normalizedPlate)
+            if (isNewVehicle) {
+                return Result.Success(vehicleRepository.insertVehicle(normalized))
+            }
+
+            val existing = vehicleRepository.getVehicleById(vehicle.id)
+                ?: return Result.Error(NetworkError.Unknown(), "Vehicle not found")
+            if (existing.licensePlate != normalizedPlate || existing.state != vehicle.state) {
+                ticketRepository.deleteTicketsForVehicle(vehicle.id)
+            }
+            vehicleRepository.updateVehicle(normalized.copy(createdAt = existing.createdAt))
+            Result.Success(vehicle.id)
         } catch (e: Exception) {
             Result.Error(NetworkError.Unknown(), e.message)
         }

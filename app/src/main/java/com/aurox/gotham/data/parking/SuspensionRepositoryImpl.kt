@@ -7,7 +7,9 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.aurox.gotham.domain.parking.SuspensionCalendar
 import com.aurox.gotham.domain.repository.SuspensionRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -26,15 +28,18 @@ class SuspensionRepositoryImpl @Inject constructor(
 ) : SuspensionRepository {
     private val suspendedKey = stringSetPreferencesKey("suspended_dates")
 
-    /** Falls back to the last download when nyc.gov is unreachable, so alerts still fire. */
-    override suspend fun suspendedDates(): Set<LocalDate> {
+    override val dates = dataStore.data
+        .map { it[suspendedKey].orEmpty() }
+        .distinctUntilChanged()
+        .map { dates -> dates.map(LocalDate::parse).toSet() }
+
+    override suspend fun refresh() {
         val year = LocalDate.now(clock).year
         val downloaded = listOf(year, year + 1).flatMap { download(it) }.map(LocalDate::toString).toSet()
         val cached = dataStore.data.first()[suspendedKey].orEmpty()
         val years = downloaded.map { it.take(4) }.toSet()
         val merged = downloaded + cached.filter { it.take(4) !in years && it >= "$year" }
         if (merged != cached) dataStore.edit { it[suspendedKey] = merged }
-        return merged.map(LocalDate::parse).toSet()
     }
 
     private suspend fun download(year: Int): Set<LocalDate> = withContext(Dispatchers.IO) {

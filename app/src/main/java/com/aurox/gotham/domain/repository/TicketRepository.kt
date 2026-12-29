@@ -16,6 +16,7 @@ interface TicketRepository {
     fun getNewTicketCount(thresholdDate: LocalDateTime): Flow<Int>
     suspend fun markTicketAsSeen(summonsNumber: String)
     suspend fun markAllTicketsAsSeen()
+    suspend fun deleteTicketsForVehicle(vehicleId: Long)
     suspend fun fetchTicketsForVehicle(vehicle: Vehicle): Result<List<Ticket>>
     suspend fun syncTicketsForVehicle(vehicle: Vehicle): Result<List<Ticket>>
     suspend fun checkForNewTickets(vehicles: List<Vehicle>): Result<List<Ticket>>

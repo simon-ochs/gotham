@@ -66,6 +66,10 @@ class TicketRepositoryImpl @Inject constructor(
         ticketDao.markAllTicketsAsSeen()
     }
 
+    override suspend fun deleteTicketsForVehicle(vehicleId: Long) {
+        ticketDao.deleteTicketsByVehicleId(vehicleId)
+    }
+
     override suspend fun fetchTicketsForVehicle(vehicle: Vehicle): Result<List<Ticket>> {
         return try {
             val whereClause = NycOpenDataApi.buildWhereClause(

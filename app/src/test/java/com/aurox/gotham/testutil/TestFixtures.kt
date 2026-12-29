@@ -1,6 +1,10 @@
 package com.aurox.gotham.testutil
 
 import com.aurox.gotham.data.remote.dto.TicketDto
+import com.aurox.gotham.domain.model.AlternateSideRule
+import com.aurox.gotham.domain.model.BlockFace
+import com.aurox.gotham.domain.model.Coordinates
+import com.aurox.gotham.domain.model.ParkedSpot
 import com.aurox.gotham.domain.model.Ticket
 import com.aurox.gotham.domain.model.UsState
 import com.aurox.gotham.domain.model.Vehicle
@@ -90,4 +94,11 @@ fun createVehicle(
     nickname = nickname,
     createdAt = createdAt,
     updatedAt = updatedAt
+)
+
+fun createSpot(vehicleId: Long, vararg rules: AlternateSideRule) = ParkedSpot(
+    vehicleId,
+    Coordinates(40.7128, -74.0060),
+    BlockFace("1 AVENUE", "EAST 10 STREET", "EAST 11 STREET", "E", rules.toList()),
+    address = null
 )

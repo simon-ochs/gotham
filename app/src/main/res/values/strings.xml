@@ -12,8 +12,6 @@
     <string name="error_rate_limit">Rate limit exceeded. Please try again later.</string>
     <string name="error_unknown">An unexpected error occurred</string>
 
-    <string name="nav_parking">Parking</string>
-
     <!-- Vehicle -->
     <string name="vehicle_list_title">Vehicles</string>
     <string name="vehicle_add_title">Add Vehicle</string>
@@ -87,6 +85,7 @@
     <string name="home_total_balance_due">Total Amount Owed</string>
     <string name="home_your_vehicles">Your Vehicles</string>
     <string name="home_add_new">+ Add New</string>
+    <string name="home_parked_here">I parked here</string>
     <string name="home_add_vehicle">Add Vehicle</string>
     <string name="home_view_tickets">View Tickets</string>
     <string name="map_title">Map view</string>

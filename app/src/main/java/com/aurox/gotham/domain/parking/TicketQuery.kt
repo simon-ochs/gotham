@@ -35,6 +35,9 @@ object TicketQuery {
         }
     }
 
+    fun sameStreet(a: String, b: String): Boolean =
+        streetVariants(a).intersect(streetVariants(b).toSet()).isNotEmpty()
+
     /** House numbers on the same side of the street, close enough to share the block. */
     fun nearbyHouseNumbers(houseNumber: String): List<String> {
         val prefix = houseNumber.substringBeforeLast('-', "")

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -32,8 +31,9 @@ import com.aurox.gotham.R
 import com.aurox.gotham.data.worker.WorkManagerScheduler
 import com.aurox.gotham.presentation.home.HomeScreen
 import com.aurox.gotham.presentation.onboarding.OnboardingScreen
-import com.aurox.gotham.presentation.parking.ParkingScreen
 import com.aurox.gotham.presentation.settings.SettingsScreen
+import com.aurox.gotham.presentation.spot.SaveSpotScreen
+import com.aurox.gotham.presentation.spot.SpotScreen
 import com.aurox.gotham.presentation.ticket.detail.TicketDetailScreen
 import com.aurox.gotham.presentation.ticket.list.TicketListScreen
 import com.aurox.gotham.presentation.vehicle.add.AddEditVehicleScreen
@@ -50,7 +50,6 @@ fun NavGraph(
 
     val showBottomBar = currentRoute in listOf(
         Screen.Home.route,
-        Screen.Parking.route,
         Screen.Settings.route
     ) || currentRoute?.startsWith("ticket_list") == true
 
@@ -84,24 +83,6 @@ fun NavGraph(
                             )
                         },
                         label = { Text(stringResource(R.string.nav_home)) },
-                        colors = navItemColors
-                    )
-                    NavigationBarItem(
-                        selected = currentRoute == Screen.Parking.route,
-                        onClick = {
-                            if (currentRoute != Screen.Parking.route) {
-                                navController.navigate(Screen.Parking.route) {
-                                    popUpTo(Screen.Home.route)
-                                }
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                Icons.Default.LocalParking,
-                                contentDescription = stringResource(R.string.nav_parking)
-                            )
-                        },
-                        label = { Text(stringResource(R.string.nav_parking)) },
                         colors = navItemColors
                     )
                     NavigationBarItem(
@@ -152,9 +133,7 @@ fun NavGraph(
         composable(Screen.Onboarding.route) {
             OnboardingScreen(
                 onGetStarted = {
-                    navController.navigate(Screen.AddEditVehicle.createRoute()) {
-                        popUpTo(Screen.Onboarding.route) { inclusive = true }
-                    }
+                    navController.navigate(Screen.AddEditVehicle.createRoute())
                 }
             )
         }
@@ -166,6 +145,12 @@ fun NavGraph(
                 },
                 onNavigateToEditVehicle = { vehicleId ->
                     navController.navigate(Screen.AddEditVehicle.createRoute(vehicleId))
+                },
+                onNavigateToSpot = { vehicleId ->
+                    navController.navigate(Screen.Spot.createRoute(vehicleId))
+                },
+                onNavigateToSaveSpot = { vehicleId ->
+                    navController.navigate(Screen.SaveSpot.createRoute(vehicleId))
                 },
                 onNavigateToTickets = { vehicleId ->
                     navController.navigate(Screen.TicketList.createRoute(vehicleId, "UNPAID"))
@@ -231,8 +216,14 @@ fun NavGraph(
                         navController.navigateUp()
                     }
                 },
-                onVehicleDeleted = {
-                    navController.navigateUp()
+                onVehicleDeleted = { wasLastVehicle ->
+                    if (wasLastVehicle) {
+                        navController.navigate(Screen.Onboarding.route) {
+                            popUpTo(Screen.Home.route) { inclusive = true }
+                        }
+                    } else {
+                        navController.navigateUp()
+                    }
                 }
             )
         }
@@ -257,8 +248,30 @@ fun NavGraph(
             )
         }
 
-        composable(Screen.Parking.route) {
-            ParkingScreen()
+        composable(
+            route = Screen.Spot.route,
+            arguments = listOf(navArgument(Screen.Spot.ARG_VEHICLE_ID) { type = NavType.LongType })
+        ) { entry ->
+            val vehicleId = entry.arguments!!.getLong(Screen.Spot.ARG_VEHICLE_ID)
+            SpotScreen(
+                onBack = { navController.navigateUp() },
+                onUpdateSpot = { navController.navigate(Screen.SaveSpot.createRoute(vehicleId)) }
+            )
+        }
+
+        composable(
+            route = Screen.SaveSpot.route,
+            arguments = listOf(navArgument(Screen.SaveSpot.ARG_VEHICLE_ID) { type = NavType.LongType })
+        ) { entry ->
+            val vehicleId = entry.arguments!!.getLong(Screen.SaveSpot.ARG_VEHICLE_ID)
+            SaveSpotScreen(
+                onBack = { navController.navigateUp() },
+                onSaved = {
+                    navController.navigate(Screen.Spot.createRoute(vehicleId)) {
+                        popUpTo(Screen.Home.route)
+                    }
+                }
+            )
         }
 
         composable(Screen.Settings.route) {

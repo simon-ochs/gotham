@@ -242,11 +242,38 @@ object Migrations {
         }
     }
 
+    val MIGRATION_8_9 = object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS parked_spots (
+                    vehicle_id INTEGER NOT NULL,
+                    latitude REAL NOT NULL,
+                    longitude REAL NOT NULL,
+                    street TEXT NOT NULL,
+                    from_street TEXT NOT NULL,
+                    to_street TEXT NOT NULL,
+                    side TEXT NOT NULL,
+                    rules TEXT NOT NULL,
+                    house_number TEXT,
+                    address_street TEXT,
+                    borough TEXT,
+                    ticket_times TEXT NOT NULL,
+                    history_fetched_at INTEGER,
+                    PRIMARY KEY(vehicle_id),
+                    FOREIGN KEY(vehicle_id) REFERENCES vehicles(id) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
     val ALL: Array<Migration> = arrayOf(
         MIGRATION_3_4,
         MIGRATION_4_5,
         MIGRATION_5_6,
         MIGRATION_6_7,
-        MIGRATION_7_8
+        MIGRATION_7_8,
+        MIGRATION_8_9
     )
 }

@@ -7,11 +7,10 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.aurox.gotham.MainActivity
 import com.aurox.gotham.R
-import com.aurox.gotham.domain.model.ParkedSpot
 import com.aurox.gotham.domain.model.Ticket
+import com.aurox.gotham.domain.parking.DueAlert
 import com.aurox.gotham.util.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -116,16 +115,17 @@ class NotificationHelper @Inject constructor(
         notificationManager.notify(Constants.NOTIFICATION_ID_DEADLINE_REMINDER, notification)
     }
 
-    fun showParkingAlert(spot: ParkedSpot, start: LocalDateTime, soon: Boolean) {
-        val time = start.format(DateTimeFormatter.ofPattern("h:mm a"))
-        val title = if (soon) "Move your car by $time" else "Move your car tomorrow by $time"
-        val content = "Street cleaning on ${spot.location.houseNumber} ${spot.location.street}"
+    fun showParkingAlert(alert: DueAlert) {
+        val vehicleId = alert.spot.vehicleId.toInt()
+        val time = alert.window.start.format(DateTimeFormatter.ofPattern("h:mm a"))
+        val title = if (alert.soon) "Move your car by $time" else "Move your car tomorrow by $time"
+        val content = "Street cleaning on ${alert.spot.blockFace.street}"
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            putExtra("navigate_to", "parking")
+            putExtra("navigate_to", "spot/${alert.spot.vehicleId}")
         }
         val pendingIntent = PendingIntent.getActivity(
-            context, 3, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            context, PARKING_REQUEST_BASE + vehicleId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_PARKING_ID)
             .setSmallIcon(R.drawable.ic_stat_name)
@@ -135,6 +135,11 @@ class NotificationHelper @Inject constructor(
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()
-        notificationManager.notify(Constants.NOTIFICATION_ID_PARKING, notification)
+        notificationManager.notify(PARKING_TAG, vehicleId, notification)
+    }
+
+    private companion object {
+        const val PARKING_TAG = "parking"
+        const val PARKING_REQUEST_BASE = 1000
     }
 }
