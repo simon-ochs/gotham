@@ -1,38 +1,57 @@
 package com.aurox.gotham.presentation.theme
 
 import android.app.Activity
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Primary,
-    onPrimary = OnPrimary,
-    primaryContainer = PrimaryContainer,
-    onPrimaryContainer = OnPrimaryContainer,
-    secondary = Secondary,
-    onSecondary = OnSecondary,
-    secondaryContainer = SecondaryContainer,
-    onSecondaryContainer = OnSecondaryContainer,
-    tertiary = Tertiary,
-    onTertiary = OnTertiary,
-    tertiaryContainer = TertiaryContainer,
-    onTertiaryContainer = OnTertiaryContainer,
-    background = Background,
-    onBackground = OnBackground,
-    surface = Surface,
-    onSurface = OnSurface,
-    surfaceVariant = SurfaceVariant,
-    onSurfaceVariant = OnSurfaceVariant,
-    error = Error,
-    onError = OnError,
-    errorContainer = ErrorContainer,
-    onErrorContainer = OnErrorContainer,
-    outline = Outline,
-    outlineVariant = OutlineVariant
+    primary = Paint,
+    onPrimary = Asphalt,
+    primaryContainer = Paint,
+    onPrimaryContainer = Asphalt,
+    secondary = Paint,
+    onSecondary = Asphalt,
+    secondaryContainer = Paint,
+    onSecondaryContainer = Asphalt,
+    tertiary = Envelope,
+    onTertiary = Asphalt,
+    tertiaryContainer = Envelope,
+    onTertiaryContainer = Asphalt,
+    background = Asphalt,
+    onBackground = Paint,
+    surface = Asphalt,
+    onSurface = Paint,
+    surfaceVariant = Curb,
+    onSurfaceVariant = Concrete,
+    surfaceTint = Asphalt,
+    surfaceContainerLowest = Asphalt,
+    surfaceContainerLow = Asphalt,
+    surfaceContainer = Curb,
+    surfaceContainerHigh = Curb,
+    surfaceContainerHighest = Curb,
+    inverseSurface = Paint,
+    inverseOnSurface = Asphalt,
+    error = ErrorOnAsphalt,
+    onError = Asphalt,
+    errorContainer = SignRed,
+    onErrorContainer = Paint,
+    outline = Concrete,
+    outlineVariant = Seam
+)
+
+private val Shapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(12.dp)
 )
 
 @Composable
@@ -50,6 +69,7 @@ fun GothamTheme(
     MaterialTheme(
         colorScheme = DarkColorScheme,
         typography = Typography,
+        shapes = Shapes,
         content = content
     )
 }

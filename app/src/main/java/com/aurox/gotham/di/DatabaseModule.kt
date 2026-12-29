@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.aurox.gotham.data.local.AppDatabase
 import com.aurox.gotham.data.local.dao.DeadlineReminderEventDao
+import com.aurox.gotham.data.local.dao.ParkedSpotDao
 import com.aurox.gotham.data.local.dao.TicketDao
 import com.aurox.gotham.data.local.dao.VehicleDao
 import com.aurox.gotham.util.Constants
@@ -28,7 +29,8 @@ object DatabaseModule {
             AppDatabase::class.java,
             Constants.DATABASE_NAME
         )
-            .addMigrations(*com.aurox.gotham.data.local.migration.Migrations.ALL)
+            // Version 10 started over with a single vehicle. Later versions need migrations.
+            .fallbackToDestructiveMigrationFrom(dropAllTables = true, *IntArray(9) { it + 1 })
             .build()
     }
 
@@ -48,5 +50,11 @@ object DatabaseModule {
     @Singleton
     fun provideDeadlineReminderEventDao(database: AppDatabase): DeadlineReminderEventDao {
         return database.deadlineReminderEventDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideParkedSpotDao(database: AppDatabase): ParkedSpotDao {
+        return database.parkedSpotDao()
     }
 }

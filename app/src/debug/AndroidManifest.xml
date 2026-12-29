@@ -9,6 +9,8 @@
                 <action android:name="com.aurox.gotham.debug.TEST_TICKET" />
                 <action android:name="com.aurox.gotham.debug.TRIGGER_UNPAID_REMINDER" />
                 <action android:name="com.aurox.gotham.debug.TRIGGER_DEADLINE_REMINDER" />
+                <action android:name="com.aurox.gotham.debug.TRIGGER_PARKING_ALERT" />
+                <action android:name="com.aurox.gotham.debug.TRIGGER_SUSPENSION" />
             </intent-filter>
         </receiver>
     </application>

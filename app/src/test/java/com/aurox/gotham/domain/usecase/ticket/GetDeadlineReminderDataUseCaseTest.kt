@@ -79,7 +79,6 @@ class GetDeadlineReminderDataUseCaseTest {
     ): Ticket {
         return Ticket(
             summonsNumber = summonsNumber,
-            vehicleId = 1L,
             plate = "ABC1234",
             state = "NY",
             licenseType = "PAS",

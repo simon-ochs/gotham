@@ -2,44 +2,24 @@ package com.aurox.gotham.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Primary (Golden Yellow - for amounts/FAB)
-val Primary = Color(0xFFEFBF38)
-val OnPrimary = Color(0xFF1A1A1A)
-val PrimaryContainer = Color(0xFF3D3520)
-val OnPrimaryContainer = Color(0xFFFFE4A0)
+// Ground and text
+val Asphalt = Color(0xFF282B2E)
+val Curb = Color(0xFF34383C)
+val Seam = Color(0xFF50555A)
+val Concrete = Color(0xFFB6BBBE)
+val Paint = Color(0xFFF5F6F3)
 
-// Secondary (Blue - for buttons, muted)
-val Secondary = Color(0xFF5B8DEF)
-val OnSecondary = Color(0xFFFFFFFF)
-val SecondaryContainer = Color(0xFF3D5A80)
-val OnSecondaryContainer = Color(0xFFDBEAFE)
+// Street signs: green while restrictions are days away, red on the day
+val SignGreen = Color(0xFF00603B)
+val SignRed = Color(0xFFB3121D)
 
-// Tertiary (Navy)
-val Tertiary = Color(0xFF1A2744)
-val OnTertiary = Color(0xFFFFFFFF)
-val TertiaryContainer = Color(0xFF3D4F6F)
-val OnTertiaryContainer = Color(0xFFD8E2FF)
+// Ticket envelopes: only for tickets and money owed
+val Envelope = Color(0xFFFF8F2B)
 
-// Background/Surface (Dark Navy)
-val Background = Color(0xFF0F1724)
-val OnBackground = Color(0xFFE5E5E5)
-val Surface = Color(0xFF1A2744)
-val OnSurface = Color(0xFFE5E5E5)
-val SurfaceVariant = Color(0xFF2D3E5C)
-val OnSurfaceVariant = Color(0xFFC4C6CF)
+val ErrorOnAsphalt = Color(0xFFFF9C92)
 
-// Error
-val Error = Color(0xFFFFB4AB)
-val OnError = Color(0xFF690005)
-val ErrorContainer = Color(0xFF93000A)
-val OnErrorContainer = Color(0xFFFFDAD6)
-
-// Outline
-val Outline = Color(0xFF8D9199)
-val OutlineVariant = Color(0xFF43474E)
-
-// Custom colors for the new design
-val GoldenYellow = Color(0xFFEFBF38)
-val BlueAccent = Color(0xFF5B8DEF)
-val CardBackground = Color(0xFF1A2744)
-val DarkerCardBackground = Color(0xFF151E2D)
+// Ticket chart: one hue in ordered steps, checked for contrast against Asphalt
+val ChartStrong = Color(0xFFFFB35C)
+val ChartMedium = Color(0xFFD06F14)
+val ChartWeak = Color(0xFF8F4A12)
+val ChartOutside = Color(0xFF666C72)

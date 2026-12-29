@@ -61,6 +61,23 @@ class WorkManagerScheduler @Inject constructor(
         workManager.cancelUniqueWork(TicketCheckWorker.WORK_NAME)
     }
 
+    /** Runs right away the first time, then daily. */
+    fun scheduleSpotRefresh() {
+        val workRequest = PeriodicWorkRequestBuilder<SpotRefreshWorker>(1, TimeUnit.DAYS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+
+        workManager.enqueueUniquePeriodicWork(
+            SpotRefreshWorker.WORK_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            workRequest
+        )
+    }
+
+    fun cancelSpotRefresh() {
+        workManager.cancelUniqueWork(SpotRefreshWorker.WORK_NAME)
+    }
+
     fun scheduleUnpaidReminder() {
         val constraints = Constraints.Builder()
             .setRequiresBatteryNotLow(true)

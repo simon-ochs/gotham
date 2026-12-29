@@ -22,7 +22,19 @@ class FiscalYearDatasetsTest {
 
     @Test
     fun `unknown fiscal year has no dataset`() {
-        assertNull(FiscalYearDatasets.datasetIdFor(LocalDate.of(2024, 1, 1)))
+        assertNull(FiscalYearDatasets.datasetIdFor(LocalDate.of(2023, 6, 30)))
         assertNull(FiscalYearDatasets.datasetIdFor(LocalDate.of(2027, 7, 1)))
+    }
+
+    @Test
+    fun `lists every dataset in a range, skipping unknown years`() {
+        assertEquals(
+            listOf("8zf9-spf8", "m5vz-tzqv", "9mwx-gamw", "pvqr-7yc4"),
+            FiscalYearDatasets.datasetsBetween(LocalDate.of(2023, 12, 29), LocalDate.of(2026, 12, 29))
+        )
+        assertEquals(
+            listOf("pvqr-7yc4"),
+            FiscalYearDatasets.datasetsBetween(LocalDate.of(2026, 7, 1), LocalDate.of(2027, 7, 1))
+        )
     }
 }

@@ -2,18 +2,17 @@ package com.aurox.gotham.presentation.map
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,13 +22,14 @@ import com.aurox.gotham.R
 import com.aurox.gotham.domain.model.LocationStatus
 import com.aurox.gotham.domain.model.Ticket
 import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
-import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
 
@@ -91,10 +91,12 @@ fun TicketMap(
             properties = MapProperties(maxZoomPreference = maxZoom),
             uiSettings = MapUiSettings(zoomControlsEnabled = false, mapToolbarEnabled = false),
         ) {
+            val pinIcon = remember { BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE) }
             items.forEach { item ->
                 key(item.ticket.summonsNumber) {
                     Marker(
                         state = rememberMarkerState(position = item.position),
+                        icon = pinIcon,
                         title = item.ticket.formattedViolation,
                         snippet = item.snippet,
                         onInfoWindowClick = { onTicketClick(item.ticket.summonsNumber) },
@@ -115,7 +117,7 @@ fun TicketMap(
         }
         Surface(
             modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceVariant,
             tonalElevation = 4.dp,
         ) {
