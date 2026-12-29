@@ -112,7 +112,7 @@ private fun BlockName(block: Block) {
     Column {
         Text(SpotFormat.street(block.street), style = MaterialTheme.typography.headlineMedium)
         Text(
-            "${SpotFormat.street(block.fromStreet)} to ${SpotFormat.street(block.toStreet)}",
+            SpotFormat.between(block.fromStreet, block.toStreet),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

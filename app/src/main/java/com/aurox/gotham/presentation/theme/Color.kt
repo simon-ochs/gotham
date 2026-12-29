@@ -40,6 +40,12 @@ val OutlineVariant = Color(0xFF43474E)
 
 // Custom colors for the new design
 val GoldenYellow = Color(0xFFEFBF38)
+
+// Ticket chart: one hue in ordered steps, checked for contrast against Surface
+val ChartStrong = Color(0xFFFFDD80)
+val ChartMedium = Color(0xFFCC9F2E)
+val ChartWeak = Color(0xFF8F6E22)
+val ChartOutside = Color(0xFF5B6579)
 val BlueAccent = Color(0xFF5B8DEF)
 val CardBackground = Color(0xFF1A2744)
 val DarkerCardBackground = Color(0xFF151E2D)

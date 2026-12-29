@@ -255,7 +255,7 @@ fun NavGraph(
             val vehicleId = entry.arguments!!.getLong(Screen.Spot.ARG_VEHICLE_ID)
             SpotScreen(
                 onBack = { navController.navigateUp() },
-                onUpdateSpot = { navController.navigate(Screen.SaveSpot.createRoute(vehicleId)) }
+                onSaveSpot = { navController.navigate(Screen.SaveSpot.createRoute(vehicleId)) }
             )
         }
 

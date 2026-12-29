@@ -1,12 +1,17 @@
 package com.aurox.gotham.domain.model
 
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-data class AlternateSideRule(val days: Set<DayOfWeek>, val start: LocalTime, val end: LocalTime)
+data class AlternateSideRule(val days: Set<DayOfWeek>, val start: LocalTime, val end: LocalTime) {
+    /** Length of the posted window, which may cross midnight. */
+    val minutes: Int
+        get() = Duration.between(start, end).toMinutes().toInt().let { if (it > 0) it else it + 24 * 60 }
+}
 
 /** A point in state plane feet, the grid DOT signs use. */
 data class GridPoint(val x: Double, val y: Double)
@@ -67,6 +72,10 @@ data class SpotStatus(
     val underWay: Boolean get() = window != null && window.start <= now
 }
 
-data class DayHistory(val day: DayOfWeek, val bins: List<Int>, val dates: Int) {
-    val tickets: Int get() = bins.sum()
-}
+/** Past tickets inside [rule]'s posted window on one weekday. Each entry of [days] is one ticketed day, in minutes after the start. */
+data class DayHistory(val rule: AlternateSideRule, val day: DayOfWeek, val days: List<List<Int>>)
+
+data class TicketWindow(val start: LocalTime, val end: LocalTime)
+
+/** The share of past ticketed days a driver accepts missing at each end of the ticket window. */
+enum class RiskLevel(val percent: Int) { FIVE(5), TEN(10), TWENTY(20) }

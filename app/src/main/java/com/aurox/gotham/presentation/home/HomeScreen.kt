@@ -291,6 +291,13 @@ private fun VehicleCard(
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = GoldenYellow
                 )
+                SpotFormat.begins(spot)?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
                 Text(
                     text = "${SpotFormat.street(spot.spot.blockFace.street)}, " +
                         SpotFormat.side(spot.spot.blockFace.side).lowercase(),

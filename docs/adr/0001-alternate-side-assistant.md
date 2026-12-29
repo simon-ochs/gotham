@@ -9,7 +9,7 @@ Gotham helps people with a car in New York City avoid alternate side tickets and
 - **Ticket window from the block's own history:** Built from three years of code 21 tickets near the parked spot, for the same weekday. It runs from the low percentile of each day's first ticket to the high percentile of each day's last ticket.
 - **Risk level:** 5%, 10% or 20% at each end, default 5%. The two ends add up, so the app says "at each end".
 - **Thin history:** With fewer than 10 ticketed days for that weekday, show only the posted window.
-- **Honest limits:** Always show the posted window. The data only covers days when a ticket was written, so the app never calls a time safe.
+- **Honest limits:** Always show when the posted window starts. The full posted hours are one tap away, in the details. The data only covers days when a ticket was written, so the app never calls a time safe.
 - **When unsure, alert:** Only a confirmed alternate side suspension silences an alert, and a slow network never delays one.
 - **Suspensions:** The city's yearly calendar, plus 311's undocumented same-day feed for snow days. If you would have had to move, you are told about the suspension and its reason.
 - **Alerts:** Two, both configurable: 8 PM the night before, and 30 minutes before the posted start. Both show the ticket window.

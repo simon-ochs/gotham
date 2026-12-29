@@ -48,7 +48,7 @@ object TicketQuery {
         }
     }
 
-    private fun ordinal(n: Int): String = "$n" + when {
+    fun ordinal(n: Int): String = "$n" + when {
         n % 100 in 11..13 -> "TH"
         n % 10 == 1 -> "ST"
         n % 10 == 2 -> "ND"

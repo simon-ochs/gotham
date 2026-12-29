@@ -4,6 +4,7 @@ import com.aurox.gotham.data.parking.AddressRepositoryImpl
 import com.aurox.gotham.data.parking.AlertSchedulerImpl
 import com.aurox.gotham.data.parking.LocationProviderImpl
 import com.aurox.gotham.data.parking.ParkedSpotRepositoryImpl
+import com.aurox.gotham.data.parking.ParkingSettingsRepositoryImpl
 import com.aurox.gotham.data.parking.SignRepositoryImpl
 import com.aurox.gotham.data.parking.SuspensionRepositoryImpl
 import com.aurox.gotham.data.parking.TicketHistoryRepositoryImpl
@@ -14,6 +15,7 @@ import com.aurox.gotham.domain.parking.AlertScheduler
 import com.aurox.gotham.domain.parking.LocationProvider
 import com.aurox.gotham.domain.repository.AddressRepository
 import com.aurox.gotham.domain.repository.ParkedSpotRepository
+import com.aurox.gotham.domain.repository.ParkingSettingsRepository
 import com.aurox.gotham.domain.repository.SignRepository
 import com.aurox.gotham.domain.repository.SuspensionRepository
 import com.aurox.gotham.domain.repository.TicketHistoryRepository
@@ -63,6 +65,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindParkedSpotRepository(impl: ParkedSpotRepositoryImpl): ParkedSpotRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindParkingSettingsRepository(impl: ParkingSettingsRepositoryImpl): ParkingSettingsRepository
 
     @Binds
     @Singleton

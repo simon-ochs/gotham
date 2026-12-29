@@ -10,18 +10,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -29,18 +31,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurox.gotham.domain.model.SpotStatus
-import com.aurox.gotham.presentation.theme.GoldenYellow
 
 @Composable
 fun SpotScreen(
     onBack: () -> Unit,
-    onUpdateSpot: () -> Unit,
+    onSaveSpot: () -> Unit,
     viewModel: SpotViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var showingDetails by rememberSaveable { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.checkExactAlerts() }
 
-    Scaffold(topBar = { SpotTopBar("PARKED SPOT", state.vehicleName, onBack) }) { insets ->
+    Scaffold(topBar = { SpotTopBar("PARKING", state.vehicleName, onBack) }) { insets ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -54,19 +56,25 @@ fun SpotScreen(
                 state.loading -> Unit
                 status == null -> {
                     Text("No parked spot saved for this vehicle.")
-                    Button(onClick = onUpdateSpot, modifier = Modifier.fillMaxWidth()) { Text("I parked here") }
+                    Button(onClick = onSaveSpot, modifier = Modifier.fillMaxWidth()) { Text("I parked here") }
                 }
                 else -> {
                     Location(status)
-                    PostedCard(status)
-                    if (!state.exactAlerts) ExactAlertPrompt()
-                    Button(onClick = onUpdateSpot, modifier = Modifier.fillMaxWidth()) { Text("Update spot") }
+                    SpotCard(status, state.history, state.risk, state.historyFailed) { showingDetails = true }
                     OutlinedButton(
                         onClick = { viewModel.delete(onBack) },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Delete spot", color = MaterialTheme.colorScheme.error) }
+                    ) { Text("Abandon parking spot", color = MaterialTheme.colorScheme.error) }
                 }
             }
+        }
+    }
+
+    val status = state.status
+    if (state.offerExactAlerts && status != null) ExactAlertDialog(viewModel::declineExactAlerts)
+    if (showingDetails && status != null) {
+        SpotDetailsSheet(status, state.history, state.risk, state.historyFailed, viewModel::setRisk) {
+            showingDetails = false
         }
     }
 }
@@ -76,48 +84,37 @@ private fun Location(status: SpotStatus) {
     val face = status.spot.blockFace
     Column {
         Text(
-            "${SpotFormat.street(face.street)}, ${SpotFormat.side(face.side).lowercase()}",
+            "Parked on ${SpotFormat.street(face.street)}",
             style = MaterialTheme.typography.titleLarge
         )
         Text(
-            "${SpotFormat.street(face.fromStreet)} to ${SpotFormat.street(face.toStreet)}",
+            "${SpotFormat.between(face.fromStreet, face.toStreet)}, ${SpotFormat.side(face.side).lowercase()}",
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
 @Composable
-private fun PostedCard(status: SpotStatus) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("ALTERNATE SIDE", color = GoldenYellow, fontWeight = FontWeight.Bold)
-            Text(
-                SpotFormat.answer(status),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-            status.suspended.forEach { Text("${it.format(SpotFormat.DATE)} is suspended") }
-            Text("Posted hours", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            status.spot.blockFace.rules.forEach { Text(SpotFormat.describe(it)) }
-        }
-    }
-}
-
-@Composable
-private fun ExactAlertPrompt() {
+private fun ExactAlertDialog(onDecline: () -> Unit) {
     val context = LocalContext.current
-    Text("Alerts may arrive late until you allow exact alarms.", color = MaterialTheme.colorScheme.error)
-    OutlinedButton(
-        onClick = {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                context.startActivity(
-                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:${context.packageName}".toUri())
-                )
-            }
+    AlertDialog(
+        onDismissRequest = onDecline,
+        title = { Text("Alerts may not arrive on time") },
+        text = { Text("Enable \"Alarms & reminders\" to ensure precise timing.") },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                "package:${context.packageName}".toUri()
+                            )
+                        )
+                    }
+                }
+            ) { Text("Enable") }
         },
-        modifier = Modifier.fillMaxWidth()
-    ) { Text("Allow on-time alerts") }
+        dismissButton = { TextButton(onClick = onDecline) { Text("Not now") } }
+    )
 }

@@ -26,6 +26,8 @@ class ParkedSpotMapper @Inject constructor(moshi: Moshi) {
         Types.newParameterizedType(List::class.java, String::class.java)
     )
 
+    fun timesToJson(times: List<LocalDateTime>): String = timesAdapter.toJson(times.map(LocalDateTime::toString))
+
     fun toEntity(spot: ParkedSpot) = ParkedSpotEntity(
         vehicleId = spot.vehicleId,
         latitude = spot.coordinates.latitude,
@@ -42,7 +44,7 @@ class ParkedSpotMapper @Inject constructor(moshi: Moshi) {
         houseNumber = spot.address?.houseNumber,
         addressStreet = spot.address?.street,
         borough = spot.address?.borough,
-        ticketTimes = timesAdapter.toJson(spot.ticketTimes.map(LocalDateTime::toString)),
+        ticketTimes = timesToJson(spot.ticketTimes),
         historyFetchedAt = spot.historyFetchedAt?.toEpochMilli()
     )
 

@@ -1,9 +1,9 @@
 package com.aurox.gotham.domain.repository
 
-import com.aurox.gotham.domain.model.AlternateSideRule
-import com.aurox.gotham.domain.model.DayHistory
 import com.aurox.gotham.domain.model.ParkingAddress
+import java.time.LocalDateTime
 
 interface TicketHistoryRepository {
-    suspend fun ticketHistory(address: ParkingAddress, rule: AlternateSideRule): List<DayHistory>
+    /** Three years of alternate side tickets near [address]. Throws rather than return part of them. */
+    suspend fun ticketTimes(address: ParkingAddress): List<LocalDateTime>
 }
