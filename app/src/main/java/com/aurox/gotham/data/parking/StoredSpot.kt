@@ -1,7 +1,7 @@
 package com.aurox.gotham.data.parking
 
+import com.aurox.gotham.domain.model.AlternateSideRule
 import com.aurox.gotham.domain.model.BlockFace
-import com.aurox.gotham.domain.model.CleaningRule
 import com.aurox.gotham.domain.model.ParkedSpot
 import com.aurox.gotham.domain.model.ParkingLocation
 import com.squareup.moshi.JsonClass
@@ -29,7 +29,7 @@ data class StoredSpot(
         BlockFace(
             signStreet, fromStreet, toStreet, side,
             rules.map { rule ->
-                CleaningRule(
+                AlternateSideRule(
                     rule.days.map(DayOfWeek::of).toSet(),
                     LocalTime.parse(rule.start),
                     LocalTime.parse(rule.end)

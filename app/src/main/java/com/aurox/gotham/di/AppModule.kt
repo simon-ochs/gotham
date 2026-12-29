@@ -11,6 +11,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
+import java.time.ZoneId
 import javax.inject.Singleton
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
@@ -32,4 +34,9 @@ object AppModule {
     fun provideWorkManager(@ApplicationContext context: Context): WorkManager {
         return WorkManager.getInstance(context)
     }
+
+    /** Posted hours are New York times, wherever the phone thinks it is. */
+    @Provides
+    @Singleton
+    fun provideClock(): Clock = Clock.system(ZoneId.of("America/New_York"))
 }

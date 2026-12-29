@@ -5,49 +5,53 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.aurox.gotham.domain.parking.NextCleaning
-import com.aurox.gotham.domain.repository.ParkingRepository
+import com.aurox.gotham.domain.parking.AlertScheduler
+import com.aurox.gotham.domain.parking.PostedWindows
+import com.aurox.gotham.domain.repository.ParkedSpotRepository
+import com.aurox.gotham.domain.repository.SuspensionRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
+import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ParkingAlerts @Inject constructor(
+class AlertSchedulerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val repository: ParkingRepository
-) {
+    private val spots: ParkedSpotRepository,
+    private val suspensions: SuspensionRepository,
+    private val clock: Clock
+) : AlertScheduler {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
-    val canBeExact: Boolean
+    override val canBeExact: Boolean
         get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
-    /** Replaces any pending alert with the next one due for the saved spot. */
-    suspend fun reschedule(after: LocalDateTime = LocalDateTime.now()) {
-        val spot = repository.spot.first()
+    override suspend fun reschedule() {
+        val after = LocalDateTime.now(clock)
+        val spot = spots.spot.first()
         alarms.cancel(pendingIntent(null))
         if (spot == null) return
-        val suspended = repository.suspendedDates()
+        val suspended = suspensions.suspendedDates()
         var from = after
         repeat(MAX_LOOKAHEAD) {
-            val cleaning = NextCleaning.find(spot.blockFace.rules, from, suspended) ?: return
+            val window = PostedWindows.find(spot.blockFace.rules, from, suspended) ?: return
             val alert = listOf(
-                cleaning.start.toLocalDate().minusDays(1).atTime(EVENING) to false,
-                cleaning.start.minusMinutes(LEAD_MINUTES) to true
+                window.start.toLocalDate().minusDays(1).atTime(EVENING) to false,
+                window.start.minusMinutes(LEAD_MINUTES) to true
             ).firstOrNull { it.first > after }
             if (alert != null) {
-                set(alert.first, pendingIntent(Alert(cleaning.start, alert.second)))
+                set(alert.first, pendingIntent(Alert(window.start, alert.second)))
                 return
             }
-            from = cleaning.end
+            from = window.end
         }
     }
 
     private fun set(at: LocalDateTime, intent: PendingIntent) {
-        val millis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val millis = at.atZone(clock.zone).toInstant().toEpochMilli()
         if (canBeExact) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, intent)
         } else {

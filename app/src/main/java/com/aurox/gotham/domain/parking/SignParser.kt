@@ -1,6 +1,6 @@
 package com.aurox.gotham.domain.parking
 
-import com.aurox.gotham.domain.model.CleaningRule
+import com.aurox.gotham.domain.model.AlternateSideRule
 import java.time.DayOfWeek
 import java.time.LocalTime
 
@@ -13,7 +13,7 @@ object SignParser {
     private val DAY_SPAN = Regex("""$DAY\s*(?:-|THRU)\s*$DAY""")
     private val NOISE = Regex("""\(.*?\)|SUPE?R?SEDE.*|DATED.*""")
 
-    fun parse(description: String): CleaningRule? {
+    fun parse(description: String): AlternateSideRule? {
         val text = description.uppercase().replace(NOISE, " ")
         val match = RANGE.find(text) ?: return null
         val (rawStart, rawEnd) = match.destructured
@@ -21,7 +21,7 @@ object SignParser {
         val start = time(rawStart, end) ?: return null
         val days = days(text.removeRange(match.range))
         if (days.isEmpty() || start == end) return null
-        return CleaningRule(days, start, end)
+        return AlternateSideRule(days, start, end)
     }
 
     private fun days(text: String): Set<DayOfWeek> {

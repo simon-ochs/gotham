@@ -1,6 +1,6 @@
 package com.aurox.gotham.domain.parking
 
-import com.aurox.gotham.domain.model.CleaningRule
+import com.aurox.gotham.domain.model.AlternateSideRule
 import com.aurox.gotham.domain.model.DayHistory
 import java.time.Duration
 import java.time.LocalDate
@@ -16,11 +16,11 @@ object TicketHistogram {
         return LocalTime.of(hour.toInt() % 12 + if (half == "P") 12 else 0, minute.toInt())
     }
 
-    fun windowMinutes(rule: CleaningRule): Long =
+    fun windowMinutes(rule: AlternateSideRule): Long =
         (Duration.between(rule.start, rule.end).toMinutes() + 24 * 60) % (24 * 60)
 
-    /** One histogram per cleaning day, of every ticket written inside the window. */
-    fun build(rule: CleaningRule, tickets: List<Pair<LocalDate, LocalTime>>): List<DayHistory> {
+    /** One histogram per posted day, of every ticket written inside the window. */
+    fun build(rule: AlternateSideRule, tickets: List<Pair<LocalDate, LocalTime>>): List<DayHistory> {
         val length = windowMinutes(rule)
         return rule.days.sorted().map { day ->
             val bins = IntArray(BINS)

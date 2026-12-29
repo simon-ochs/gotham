@@ -4,7 +4,7 @@ import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
-data class CleaningSignDto(
+data class AlternateSideSignDto(
     @Json(name = "on_street") val onStreet: String?,
     @Json(name = "from_street") val fromStreet: String?,
     @Json(name = "to_street") val toStreet: String?,

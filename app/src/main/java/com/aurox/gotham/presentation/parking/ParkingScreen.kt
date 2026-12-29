@@ -59,14 +59,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aurox.gotham.domain.model.AlternateSideRule
 import com.aurox.gotham.domain.model.BlockFace
-import com.aurox.gotham.domain.model.Cleaning
-import com.aurox.gotham.domain.model.CleaningRule
 import com.aurox.gotham.domain.model.DayHistory
+import com.aurox.gotham.domain.model.PostedWindow
 import com.aurox.gotham.domain.parking.TicketHistogram
 import com.aurox.gotham.presentation.theme.BlueAccent
 import com.aurox.gotham.presentation.theme.GoldenYellow
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -197,7 +196,7 @@ private fun Confirm(draft: Draft, onSave: (String, String, BlockFace) -> Unit, o
 
 @Composable
 private fun NextCard(state: ParkingState) {
-    val cleaning = state.cleaning ?: return
+    val window = state.window ?: return
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -206,28 +205,26 @@ private fun NextCard(state: ParkingState) {
             state.skipped.forEach {
                 Text("No need to move ${it.format(DATE)}: cleaning suspended")
             }
-            val now = LocalDateTime.now()
-            val underWay = cleaning.start <= now
-            Text(if (underWay) "MOVE NOW" else "MOVE BY", color = GoldenYellow, fontWeight = FontWeight.Bold)
+            Text(if (state.underWay) "MOVE NOW" else "MOVE BY", color = GoldenYellow, fontWeight = FontWeight.Bold)
             Text(
-                if (underWay) "Cleaning until ${cleaning.end.format(TIME)}"
-                else "${cleaning.start.format(DATE)} · ${cleaning.start.format(TIME)}",
+                if (state.underWay) "Cleaning until ${window.end.format(TIME)}"
+                else "${window.start.format(DATE)} · ${window.start.format(TIME)}",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
-            History(state.history, state.historyFailed, cleaning)
+            History(state.history, state.historyFailed, window)
         }
     }
 }
 
 @Composable
-private fun History(history: List<DayHistory>?, failed: Boolean, cleaning: Cleaning) {
+private fun History(history: List<DayHistory>?, failed: Boolean, window: PostedWindow) {
     Spacer(Modifier.height(8.dp))
     if (failed) return Text("Couldn't load ticket history.")
     if (history == null) return Text("Loading ticket history…")
     if (history.isEmpty()) return
 
-    val nextDay = history.indexOfFirst { it.day == cleaning.start.dayOfWeek }.coerceAtLeast(0)
+    val nextDay = history.indexOfFirst { it.day == window.start.dayOfWeek }.coerceAtLeast(0)
     var tab by remember(history) { mutableIntStateOf(nextDay) }
     var picked by remember(history, tab) { mutableStateOf<Int?>(null) }
     val day = history[tab]
@@ -246,7 +243,7 @@ private fun History(history: List<DayHistory>?, failed: Boolean, cleaning: Clean
         return
     }
 
-    val rule = cleaning.rule
+    val rule = window.rule
     val length = TicketHistogram.windowMinutes(rule)
     fun edge(bin: Int): LocalTime = rule.start.plusMinutes(bin * length / TicketHistogram.BINS)
     val peak = day.bins.indices.maxBy { day.bins[it] }
@@ -318,6 +315,6 @@ private fun sideName(side: String) = when (side) {
     else -> side
 }
 
-private fun describe(rule: CleaningRule) =
+private fun describe(rule: AlternateSideRule) =
     rule.days.sorted().joinToString(" ") { it.getDisplayName(TextStyle.SHORT, Locale.US) } +
         " · ${rule.start.format(TIME)} – ${rule.end.format(TIME)}"

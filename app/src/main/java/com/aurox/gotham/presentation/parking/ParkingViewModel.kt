@@ -1,23 +1,20 @@
 package com.aurox.gotham.presentation.parking
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.location.Location
-import android.location.LocationManager
-import android.os.Build
-import androidx.core.content.ContextCompat
-import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.aurox.gotham.data.parking.ParkingAlerts
 import com.aurox.gotham.domain.model.BlockFace
 import com.aurox.gotham.domain.model.ParkedSpot
 import com.aurox.gotham.domain.model.ParkingLocation
-import com.aurox.gotham.domain.parking.NextCleaning
+import com.aurox.gotham.domain.parking.AlertScheduler
+import com.aurox.gotham.domain.parking.LocationProvider
+import com.aurox.gotham.domain.parking.PostedWindows
 import com.aurox.gotham.domain.parking.TicketQuery
-import com.aurox.gotham.domain.repository.ParkingRepository
+import com.aurox.gotham.domain.repository.AddressRepository
+import com.aurox.gotham.domain.repository.ParkedSpotRepository
+import com.aurox.gotham.domain.repository.SignRepository
+import com.aurox.gotham.domain.repository.SuspensionRepository
+import com.aurox.gotham.domain.repository.TicketHistoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,17 +22,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
+import java.time.Clock
 import java.time.LocalDateTime
 import javax.inject.Inject
-import kotlin.coroutines.resume
 
 @HiltViewModel
 class ParkingViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val repository: ParkingRepository,
-    private val alerts: ParkingAlerts
+    private val spots: ParkedSpotRepository,
+    private val addresses: AddressRepository,
+    private val signs: SignRepository,
+    private val suspensions: SuspensionRepository,
+    private val ticketHistory: TicketHistoryRepository,
+    private val location: LocationProvider,
+    private val alerts: AlertScheduler,
+    private val clock: Clock
 ) : ViewModel() {
     private val _state = MutableStateFlow(ParkingState())
     val state = _state.asStateFlow()
@@ -44,7 +44,7 @@ class ParkingViewModel @Inject constructor(
     fun refresh() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            val spot = repository.spot.first()
+            val spot = spots.spot.first()
             _state.update {
                 it.copy(loading = false, spot = spot, exactAlerts = alerts.canBeExact)
             }
@@ -53,32 +53,33 @@ class ParkingViewModel @Inject constructor(
     }
 
     private suspend fun show(spot: ParkedSpot) {
-        val now = LocalDateTime.now()
-        val suspended = repository.suspendedDates()
+        val now = LocalDateTime.now(clock)
+        val suspended = suspensions.suspendedDates()
         val rules = spot.blockFace.rules
-        val cleaning = NextCleaning.find(rules, now, suspended)
+        val window = PostedWindows.find(rules, now, suspended)
         _state.update {
             it.copy(
-                cleaning = cleaning,
-                skipped = cleaning?.let { next -> NextCleaning.skipped(rules, now, next, suspended) }.orEmpty(),
+                window = window,
+                underWay = window != null && window.start <= now,
+                skipped = window?.let { next -> PostedWindows.skipped(rules, now, next, suspended) }.orEmpty(),
                 historyFailed = false
             )
         }
         alerts.reschedule()
-        if (cleaning == null) return
+        if (window == null) return
         attempt({ _state.update { it.copy(historyFailed = true) } }) {
-            val history = repository.ticketHistory(spot.location, cleaning.rule)
+            val history = ticketHistory.ticketHistory(spot.location, window.rule)
             _state.update { it.copy(history = history) }
         }
     }
 
     fun findSpot() = lookUp {
-        val fix = currentLocation() ?: return@lookUp fail("Couldn't get your location. Enter the address instead.")
-        choose(repository.locate(fix.latitude, fix.longitude))
+        val fix = location.current() ?: return@lookUp fail("Couldn't get your location. Enter the address instead.")
+        choose(addresses.locate(fix.latitude, fix.longitude))
     }
 
     fun findAddress(address: String) = lookUp {
-        val location = repository.findAddress(address.trim())
+        val location = addresses.findAddress(address.trim())
             ?: return@lookUp fail("Couldn't find that address. Include the house number and borough.")
         choose(location)
     }
@@ -93,7 +94,7 @@ class ParkingViewModel @Inject constructor(
 
     private suspend fun choose(location: ParkingLocation) {
         val street = TicketQuery.streetVariants(location.street)
-        val choices = repository.nearbyBlockFaces(location.latitude, location.longitude)
+        val choices = signs.nearbyBlockFaces(location.latitude, location.longitude)
             .sortedByDescending { it.street in street }
         if (choices.isEmpty()) {
             return fail("No street cleaning signs found nearby. Check the posted sign.")
@@ -107,8 +108,8 @@ class ParkingViewModel @Inject constructor(
         val spot = ParkedSpot(location, choice)
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            repository.save(spot)
-            _state.update { it.copy(draft = null, spot = spot, history = null, cleaning = null) }
+            spots.save(spot)
+            _state.update { it.copy(draft = null, spot = spot, history = null, window = null) }
             show(spot)
         }
     }
@@ -118,7 +119,7 @@ class ParkingViewModel @Inject constructor(
     fun clear() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            repository.save(null)
+            spots.save(null)
             alerts.reschedule()
             _state.value = ParkingState(loading = false, exactAlerts = alerts.canBeExact)
         }
@@ -135,27 +136,6 @@ class ParkingViewModel @Inject constructor(
             throw e
         } catch (e: Exception) {
             onFailure()
-        }
-    }
-
-    @SuppressLint("MissingPermission")
-    private suspend fun currentLocation(): Location? {
-        val manager = context.getSystemService(LocationManager::class.java)
-        val enabled = manager.getProviders(true)
-        val provider = listOfNotNull(
-            LocationManager.FUSED_PROVIDER.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S },
-            LocationManager.GPS_PROVIDER,
-            LocationManager.NETWORK_PROVIDER
-        ).firstOrNull { it in enabled } ?: return null
-        return withTimeoutOrNull(20_000) {
-            suspendCancellableCoroutine { continuation ->
-                LocationManagerCompat.getCurrentLocation(
-                    manager,
-                    provider,
-                    null as androidx.core.os.CancellationSignal?,
-                    ContextCompat.getMainExecutor(context)
-                ) { continuation.resume(it) }
-            }
         }
     }
 }
