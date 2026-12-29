@@ -50,7 +50,7 @@ object SpotFormat {
     fun ticketTimes(spot: ParkedSpot, history: DayHistory, risk: RiskLevel, failed: Boolean): String {
         val window = TicketWindows.find(history, risk)
         return when {
-            window != null -> "Tickets are typically issued between ${range(window.start, window.end, " and ")}"
+            window != null -> "Tickets are typically issued between ${hours(window.start, window.end, " and ")}"
             spot.address == null -> "Ticket history isn't available for this spot."
             spot.historyFetchedAt != null -> "Too few tickets on record to say when they're typically issued."
             failed -> "Couldn't load ticket history."
@@ -99,9 +99,7 @@ object SpotFormat {
 
     private fun capitalize(word: String) = word.lowercase().replaceFirstChar { it.titlecase(Locale.US) }
 
-    fun hours(start: LocalTime, end: LocalTime) = range(start, end, " – ")
-
-    private fun range(start: LocalTime, end: LocalTime, separator: String): String {
+    fun hours(start: LocalTime, end: LocalTime, separator: String = " – "): String {
         val sameHalf = (start.hour < 12) == (end.hour < 12)
         return "${if (sameHalf) start.format(TIME_ONLY) else time(start)}$separator${time(end)}"
     }

@@ -19,6 +19,21 @@ class ParkedSpotRepositoryImpl @Inject constructor(
 
     override suspend fun save(spot: ParkedSpot) = dao.save(mapper.toEntity(spot))
 
+    override suspend fun saveRules(spot: ParkedSpot): Boolean {
+        val face = spot.blockFace
+        return dao.saveRules(
+            spot.vehicleId, face.street, face.fromStreet, face.toStreet, face.side, mapper.rulesToJson(face.rules)
+        ) > 0
+    }
+
+    override suspend fun saveAddress(spot: ParkedSpot, address: ParkingAddress) {
+        val face = spot.blockFace
+        dao.saveAddress(
+            spot.vehicleId, face.street, face.fromStreet, face.toStreet, face.side,
+            address.houseNumber, address.street, address.borough
+        )
+    }
+
     override suspend fun saveHistory(
         vehicleId: Long,
         address: ParkingAddress,

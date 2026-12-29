@@ -63,10 +63,23 @@ data class ParkedSpot(
 
 data class PostedWindow(val start: LocalDateTime, val end: LocalDateTime, val rule: AlternateSideRule)
 
+/** An alternate side suspension. [sameDay] ones were announced by 311 that day, not in the yearly calendar. */
+data class Suspension(val date: LocalDate, val reason: String?, val sameDay: Boolean = false)
+
+data class AlertSettings(
+    val enabled: Boolean = true,
+    val evening: Boolean = true,
+    val eveningTime: LocalTime = LocalTime.of(20, 0),
+    val soon: Boolean = true,
+    val leadMinutes: Int = 30
+) {
+    val any: Boolean get() = enabled && (evening || soon)
+}
+
 data class SpotStatus(
     val spot: ParkedSpot,
     val window: PostedWindow?,
-    val suspended: List<LocalDate>,
+    val suspended: List<Suspension>,
     val now: LocalDateTime
 ) {
     val underWay: Boolean get() = window != null && window.start <= now

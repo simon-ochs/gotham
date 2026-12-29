@@ -6,6 +6,7 @@ import com.aurox.gotham.domain.model.Vehicle
 import com.aurox.gotham.domain.model.SpotStatus
 import com.aurox.gotham.domain.parking.AlertScheduler
 import com.aurox.gotham.domain.repository.SuspensionRepository
+import com.aurox.gotham.domain.usecase.parking.CheckSameDaySuspensionUseCase
 import com.aurox.gotham.domain.usecase.parking.ObserveSpotStatusUseCase
 import com.aurox.gotham.domain.usecase.sync.RefreshTicketsUseCase
 import com.aurox.gotham.domain.usecase.ticket.GetUnseenTicketCountUseCase
@@ -31,6 +32,7 @@ class HomeViewModel @Inject constructor(
     private val deleteVehicleUseCase: DeleteVehicleUseCase,
     observeSpotStatus: ObserveSpotStatusUseCase,
     private val suspensions: SuspensionRepository,
+    private val checkSuspension: CheckSameDaySuspensionUseCase,
     private val alerts: AlertScheduler
 ) : ViewModel() {
 
@@ -44,7 +46,9 @@ class HomeViewModel @Inject constructor(
     init {
         loadData()
         viewModelScope.launch {
+            alerts.reschedule()
             suspensions.refresh()
+            checkSuspension()
             alerts.reschedule()
         }
     }

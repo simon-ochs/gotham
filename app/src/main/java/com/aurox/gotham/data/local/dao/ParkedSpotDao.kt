@@ -29,6 +29,38 @@ interface ParkedSpotDao {
         fetchedAt: Long
     )
 
+    /** Returns 0 if the spot has moved to another block. */
+    @Query(
+        "UPDATE parked_spots SET rules = :rules WHERE vehicle_id = :vehicleId AND street = :street AND from_street = :fromStreet " +
+            "AND to_street = :toStreet AND side = :side"
+    )
+    suspend fun saveRules(
+        vehicleId: Long,
+        street: String,
+        fromStreet: String,
+        toStreet: String,
+        side: String,
+        rules: String
+    ): Int
+
+    /** Leaves the row alone if the spot moved to another block or already has an address. */
+    @Query(
+        "UPDATE parked_spots SET house_number = :houseNumber, address_street = :addressStreet, borough = :borough " +
+            "WHERE vehicle_id = :vehicleId AND street = :street AND from_street = :fromStreet " +
+            "AND to_street = :toStreet AND side = :side " +
+            "AND house_number IS NULL"
+    )
+    suspend fun saveAddress(
+        vehicleId: Long,
+        street: String,
+        fromStreet: String,
+        toStreet: String,
+        side: String,
+        houseNumber: String,
+        addressStreet: String,
+        borough: String
+    )
+
     @Query("DELETE FROM parked_spots WHERE vehicle_id = :vehicleId")
     suspend fun delete(vehicleId: Long)
 }

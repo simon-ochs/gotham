@@ -19,12 +19,12 @@ class ObserveSpotStatusUseCase @Inject constructor(
     private val clock: Clock
 ) {
     operator fun invoke(): Flow<Map<Long, SpotStatus>> =
-        combine(spots.spots, suspensions.dates, minutes()) { spots, suspended, now ->
+        combine(spots.spots, suspensions.suspensions, minutes()) { spots, suspended, now ->
             spots.associate { spot ->
                 val rules = spot.blockFace.rules
-                val window = PostedWindows.find(rules, now, suspended)
-                val skipped = window?.let { PostedWindows.skipped(rules, now, it, suspended) }.orEmpty()
-                spot.vehicleId to SpotStatus(spot, window, skipped, now)
+                val window = PostedWindows.find(rules, now, suspended.keys)
+                val skipped = window?.let { PostedWindows.skipped(rules, now, it, suspended.keys) }.orEmpty()
+                spot.vehicleId to SpotStatus(spot, window, skipped.map(suspended::getValue), now)
             }
         }
 

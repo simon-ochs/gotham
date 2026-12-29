@@ -7,7 +7,12 @@ import android.util.Log
 import com.aurox.gotham.data.local.dao.TicketDao
 import com.aurox.gotham.data.local.dao.VehicleDao
 import com.aurox.gotham.data.local.entity.TicketEntity
+import com.aurox.gotham.domain.model.Suspension
 import com.aurox.gotham.domain.model.Ticket
+import com.aurox.gotham.domain.parking.DueAlert
+import com.aurox.gotham.domain.parking.ParkingNotifier
+import com.aurox.gotham.domain.parking.PostedWindows
+import com.aurox.gotham.domain.repository.ParkedSpotRepository
 import com.aurox.gotham.domain.usecase.location.EnrichTicketLocationsUseCase
 import com.aurox.gotham.domain.usecase.ticket.GetDeadlineReminderDataUseCase
 import com.aurox.gotham.domain.usecase.ticket.GetUnpaidReminderDataUseCase
@@ -18,7 +23,9 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -30,6 +37,9 @@ class DebugTicketReceiver : BroadcastReceiver() {
     @InstallIn(SingletonComponent::class)
     interface DebugTicketEntryPoint {
         fun notificationHelper(): NotificationHelper
+        fun parkingNotifier(): ParkingNotifier
+        fun parkedSpotRepository(): ParkedSpotRepository
+        fun clock(): Clock
         fun vehicleDao(): VehicleDao
         fun ticketDao(): TicketDao
         fun enrichTicketLocationsUseCase(): EnrichTicketLocationsUseCase
@@ -45,7 +55,36 @@ class DebugTicketReceiver : BroadcastReceiver() {
             ACTION_TRIGGER_UNPAID_REMINDER -> handleTriggerUnpaidReminder(context)
             ACTION_TRIGGER_DEADLINE_REMINDER -> handleTriggerDeadlineReminder(context)
             ACTION_TRIGGER_ENRICH -> handleTriggerEnrich(context)
+            ACTION_TRIGGER_PARKING_ALERT -> handleTriggerParking(context, null)
+            ACTION_TRIGGER_SUSPENSION -> handleTriggerParking(context, "Test suspension")
             else -> return
+        }
+    }
+
+    /** Shows the notification for each spot's next posted window now, without changing any saved data. */
+    private fun handleTriggerParking(context: Context, suspensionReason: String?) {
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            DebugTicketEntryPoint::class.java
+        )
+
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val spots = entryPoint.parkedSpotRepository().spots.first()
+                if (spots.isEmpty()) Log.d(TAG, "No parked spots, skipping notification")
+                spots.forEach { spot ->
+                    val now = LocalDateTime.now(entryPoint.clock())
+                    val window = PostedWindows.find(spot.blockFace.rules, now, emptySet()) ?: return@forEach
+                    val suspension = suspensionReason?.let { Suspension(window.start.toLocalDate(), it) }
+                    entryPoint.parkingNotifier().alert(DueAlert(spot, window, suspension))
+                    Log.d(TAG, "Parking notification sent for vehicle ${spot.vehicleId}")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to trigger parking notification", e)
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 
@@ -236,6 +275,8 @@ class DebugTicketReceiver : BroadcastReceiver() {
         private const val ACTION_TRIGGER_UNPAID_REMINDER = "com.aurox.gotham.debug.TRIGGER_UNPAID_REMINDER"
         private const val ACTION_TRIGGER_ENRICH = "com.aurox.gotham.debug.TRIGGER_ENRICH"
         private const val ACTION_TRIGGER_DEADLINE_REMINDER = "com.aurox.gotham.debug.TRIGGER_DEADLINE_REMINDER"
+        private const val ACTION_TRIGGER_PARKING_ALERT = "com.aurox.gotham.debug.TRIGGER_PARKING_ALERT"
+        private const val ACTION_TRIGGER_SUSPENSION = "com.aurox.gotham.debug.TRIGGER_SUSPENSION"
         private const val EXTRA_PLATE = "plate"
         private const val EXTRA_TICKET_COUNT = "ticket_count"
         private const val EXTRA_FINE_AMOUNT = "fine_amount"

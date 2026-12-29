@@ -1,6 +1,6 @@
 # ADR 0001: Alternate side assistant
 
-Status: Accepted, not built yet. Replaces the ticket location map ADR.
+Status: Accepted. Replaces the ticket location map ADR.
 
 Gotham helps people with a car in New York City avoid alternate side tickets and spend less time sitting in the car. You save where you parked, and the app tells you the posted window and when tickets have usually been written on that block. Everything runs on the phone from public city data. Terms are in `GLOSSARY.md`.
 

@@ -52,7 +52,7 @@ class GothamApplication : Application(), Configuration.Provider {
             Constants.NOTIFICATION_CHANNEL_PARKING_NAME,
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Alerts to move your car before street cleaning"
+            description = "Alerts before alternate side parking, and when it is suspended"
         }
 
         notificationManager.createNotificationChannel(parkingChannel)

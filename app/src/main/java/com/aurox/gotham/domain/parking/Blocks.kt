@@ -36,6 +36,13 @@ object Blocks {
         blocks.firstOrNull { block -> streets.any { TicketQuery.sameStreet(it, block.street) } }
             ?: blocks.firstOrNull()
 
+    /** The side a saved spot is on, or null if the city no longer lists rules there. */
+    fun find(blocks: List<Block>, face: BlockFace): Pair<Block, BlockSide>? = blocks
+        .filter { it.street == face.street && setOf(it.fromStreet, it.toStreet) == setOf(face.fromStreet, face.toStreet) }
+        .firstNotNullOfOrNull { block ->
+            block.sides.find { it.side == face.side && it.rules.isNotEmpty() }?.let { block to it }
+        }
+
     fun face(block: Block, side: BlockSide) =
         BlockFace(block.street, block.fromStreet, block.toStreet, side.side, side.rules)
 }

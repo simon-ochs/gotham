@@ -1,6 +1,6 @@
 # Gotham
 
-A native Android app (Kotlin) that tracks NYC parking tickets via the NYC Open Data API. Users can register up to 5 vehicles, receive notifications when new tickets appear, and get reminded about unpaid tickets.
+A native Android app (Kotlin) that helps NYC drivers avoid alternate side tickets and keep track of the ones they have. Save where you parked to see when restrictions begin and when tickets are usually written on that block.
 
 <p align="center">
   <img src="assets/store-listing/v1/3.png" width="30%" alt="Tickets screen with new tickets highlighted">
@@ -10,9 +10,11 @@ A native Android app (Kotlin) that tracks NYC parking tickets via the NYC Open D
 
 ## Features
 
-- Track up to 5 vehicles
-- Daily background checks
-- Push notifications for new tickets
+- Parked spot for each of up to 5 vehicles
+- Alerts the evening before and shortly before alternate side parking
+- Ticket times for your block, from three years of city data
+- Alternate side suspensions, including same-day ones
+- Daily checks and notifications for new tickets
 - Periodic unpaid reminders
 - Payment deadline reminders
 - Tickets plotted on a map

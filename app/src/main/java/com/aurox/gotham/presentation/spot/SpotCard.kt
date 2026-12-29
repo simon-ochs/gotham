@@ -38,7 +38,7 @@ fun SpotCard(
                 fontWeight = FontWeight.Bold
             )
             SpotFormat.begins(status)?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            status.suspended.forEach { Text("${it.format(SpotFormat.DATE)} is suspended") }
+            status.suspended.forEach { Text("${it.date.format(SpotFormat.DATE)} is suspended${it.reason?.let { reason -> " for $reason" }.orEmpty()}") }
             status.window?.let { window ->
                 history.find { it.rule == window.rule && it.day == window.start.dayOfWeek }?.let {
                     Text(SpotFormat.ticketTimes(status.spot, it, risk, failed))

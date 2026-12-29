@@ -13,6 +13,7 @@ import com.aurox.gotham.data.repository.TicketRepositoryImpl
 import com.aurox.gotham.data.repository.VehicleRepositoryImpl
 import com.aurox.gotham.domain.parking.AlertScheduler
 import com.aurox.gotham.domain.parking.LocationProvider
+import com.aurox.gotham.domain.parking.ParkingNotifier
 import com.aurox.gotham.domain.repository.AddressRepository
 import com.aurox.gotham.domain.repository.ParkedSpotRepository
 import com.aurox.gotham.domain.repository.ParkingSettingsRepository
@@ -22,6 +23,7 @@ import com.aurox.gotham.domain.repository.TicketHistoryRepository
 import com.aurox.gotham.domain.repository.TicketLocationRepository
 import com.aurox.gotham.domain.repository.TicketRepository
 import com.aurox.gotham.domain.repository.VehicleRepository
+import com.aurox.gotham.util.notification.ParkingNotifierImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -73,6 +75,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAddressRepository(impl: AddressRepositoryImpl): AddressRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindParkingNotifier(impl: ParkingNotifierImpl): ParkingNotifier
 
     @Binds
     @Singleton

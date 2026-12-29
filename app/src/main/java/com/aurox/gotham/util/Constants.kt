@@ -35,9 +35,9 @@ object Constants {
     const val NOTIFICATION_ID_UNPAID_REMINDER = 1002
     const val NOTIFICATION_ID_DEADLINE_REMINDER = 1003
 
-    // Notification - Street Cleaning
+    // Notification - Alternate Side Parking
     const val NOTIFICATION_CHANNEL_PARKING_ID = "parking_alerts_channel"
-    const val NOTIFICATION_CHANNEL_PARKING_NAME = "Street Cleaning"
+    const val NOTIFICATION_CHANNEL_PARKING_NAME = "Alternate Side Parking"
 
     // Reminder Scheduling
     const val DEFAULT_REMINDER_HOUR = 10

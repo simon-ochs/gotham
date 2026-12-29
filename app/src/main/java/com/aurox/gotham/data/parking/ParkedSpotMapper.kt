@@ -28,6 +28,10 @@ class ParkedSpotMapper @Inject constructor(moshi: Moshi) {
 
     fun timesToJson(times: List<LocalDateTime>): String = timesAdapter.toJson(times.map(LocalDateTime::toString))
 
+    fun rulesToJson(rules: List<AlternateSideRule>): String = rulesAdapter.toJson(
+        rules.map { rule -> StoredRule(rule.days.map { it.value }, rule.start.toString(), rule.end.toString()) }
+    )
+
     fun toEntity(spot: ParkedSpot) = ParkedSpotEntity(
         vehicleId = spot.vehicleId,
         latitude = spot.coordinates.latitude,
@@ -36,11 +40,7 @@ class ParkedSpotMapper @Inject constructor(moshi: Moshi) {
         fromStreet = spot.blockFace.fromStreet,
         toStreet = spot.blockFace.toStreet,
         side = spot.blockFace.side,
-        rules = rulesAdapter.toJson(
-            spot.blockFace.rules.map { rule ->
-                StoredRule(rule.days.map { it.value }, rule.start.toString(), rule.end.toString())
-            }
-        ),
+        rules = rulesToJson(spot.blockFace.rules),
         houseNumber = spot.address?.houseNumber,
         addressStreet = spot.address?.street,
         borough = spot.address?.borough,

@@ -4,32 +4,26 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.aurox.gotham.domain.parking.AlertScheduler
-import com.aurox.gotham.domain.parking.NextAlert
-import com.aurox.gotham.domain.repository.ParkedSpotRepository
-import com.aurox.gotham.domain.repository.SuspensionRepository
-import com.aurox.gotham.util.notification.NotificationHelper
+import com.aurox.gotham.domain.usecase.parking.CheckSameDaySuspensionUseCase
+import com.aurox.gotham.domain.usecase.parking.PostDueAlertsUseCase
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.Clock
 import java.time.LocalDateTime
 
-/** Posts parking alerts, and restores the alarm after a reboot, update or clock change. */
+/** Handles the parking alarms, and restores them after a reboot, update or clock change. */
 class ParkingAlertReceiver : BroadcastReceiver() {
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     interface Dependencies {
         fun alerts(): AlertScheduler
-        fun notifications(): NotificationHelper
-        fun spots(): ParkedSpotRepository
-        fun suspensions(): SuspensionRepository
-        fun clock(): Clock
+        fun postDueAlerts(): PostDueAlertsUseCase
+        fun checkSuspension(): CheckSameDaySuspensionUseCase
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -37,19 +31,17 @@ class ParkingAlertReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                val at = intent.getStringExtra(EXTRA_AT)?.let(LocalDateTime::parse)
-                if (intent.action == ACTION && at != null) {
-                    // The city can suspend the rules after the alarm was set
-                    deps.suspensions().refresh()
-                    val alert = NextAlert.find(
-                        deps.spots().spots.first(), at.minusNanos(1), deps.suspensions().dates.first()
-                    )
-                    val now = LocalDateTime.now(deps.clock())
-                    alert?.takeIf { it.at == at }?.due
-                        ?.filter { it.window.start > now }
-                        ?.forEach(deps.notifications()::showParkingAlert)
+                when (intent.action) {
+                    ACTION_ALERT -> {
+                        intent.getStringExtra(EXTRA_AT)?.let { deps.postDueAlerts()(LocalDateTime.parse(it)) }
+                        deps.alerts().rescheduleAfterAlert()
+                    }
+                    ACTION_CHECK -> {
+                        deps.checkSuspension()()
+                        deps.alerts().reschedule()
+                    }
+                    else -> deps.alerts().reschedule()
                 }
-                deps.alerts().reschedule()
             } finally {
                 pending.finish()
             }
@@ -57,7 +49,8 @@ class ParkingAlertReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION = "com.aurox.gotham.PARKING_ALERT"
+        const val ACTION_ALERT = "com.aurox.gotham.PARKING_ALERT"
+        const val ACTION_CHECK = "com.aurox.gotham.SUSPENSION_CHECK"
         const val EXTRA_AT = "at"
     }
 }

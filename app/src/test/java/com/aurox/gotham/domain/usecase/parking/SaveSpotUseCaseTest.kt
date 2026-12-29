@@ -27,7 +27,7 @@ class SaveSpotUseCaseTest {
     private val addresses = mockk<AddressRepository>()
     private val spots = mockk<ParkedSpotRepository>(relaxUnitFun = true)
     private val alerts = mockk<AlertScheduler>(relaxUnitFun = true)
-    private val saveSpot = SaveSpotUseCase(addresses, spots, alerts)
+    private val saveSpot = SaveSpotUseCase(FindSpotAddressUseCase(addresses), spots, alerts)
 
     private val side = BlockSide(
         "E",

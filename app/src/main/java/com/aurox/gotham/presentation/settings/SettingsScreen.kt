@@ -45,6 +45,10 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurox.gotham.BuildConfig
 import com.aurox.gotham.R
 import com.aurox.gotham.data.worker.WorkManagerScheduler
@@ -54,7 +58,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @Composable
-private fun gothamSwitchColors() = SwitchDefaults.colors(
+internal fun gothamSwitchColors() = SwitchDefaults.colors(
     checkedThumbColor = Color.White,
     checkedTrackColor = GoldenYellow,
     uncheckedThumbColor = Color.White,
@@ -69,8 +73,11 @@ private fun gothamSwitchColors() = SwitchDefaults.colors(
 @Composable
 fun SettingsScreen(
     dataStore: DataStore<Preferences>,
-    workManagerScheduler: WorkManagerScheduler
+    workManagerScheduler: WorkManagerScheduler,
+    parkingViewModel: ParkingSettingsViewModel = hiltViewModel()
 ) {
+    val parking by parkingViewModel.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { parkingViewModel.checkExactAlerts() }
     val scope = rememberCoroutineScope()
     val notificationsKey = booleanPreferencesKey(Constants.PREF_NOTIFICATIONS_ENABLED)
     val remindersKey = booleanPreferencesKey(Constants.PREF_REMINDERS_ENABLED)
@@ -153,6 +160,7 @@ fun SettingsScreen(
                                     dataStore.edit { prefs ->
                                         prefs[notificationsKey] = enabled
                                     }
+                                    parkingViewModel.reschedule()
                                     if (enabled) {
                                         workManagerScheduler.schedulePeriodicTicketCheck()
                                         if (remindersEnabled) {
@@ -231,6 +239,17 @@ fun SettingsScreen(
                     )
                 )
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "Alternate Side Parking",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            ParkingSettingsCard(parking, parkingViewModel::setAlerts, parkingViewModel::setRisk)
 
             Spacer(modifier = Modifier.height(24.dp))
 
