@@ -17,11 +17,11 @@ The part of a **Posted window** when tickets have usually been written on that b
 _Avoid_: Actual window, inspection time
 
 **Risk level**:
-The share of past ticketed days a driver accepts missing at each end of the **Ticket window**.
+The share of past ticketed days a driver accepts missing at each end of the **Ticket window**. Shown to users as "Careful", "Balanced" or "Relaxed".
 _Avoid_: P-value, confidence
 
 **Parked spot**:
-Where a vehicle is parked now, including the side of the street.
+Where the vehicle is parked now, including the side of the street.
 _Avoid_: Location, parking location
 
 **Alternate side suspension**:

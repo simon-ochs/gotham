@@ -26,12 +26,15 @@ object SpotFormat {
     )
 
     /** Answers "do I need to move?" */
-    fun answer(status: SpotStatus): String {
-        val window = status.window ?: return "No alternate side coming up"
-        if (status.underWay) return "Parking restrictions end at ${time(window.end.toLocalTime())}"
+    fun answer(status: SpotStatus): String = answerParts(status).let { (lead, time) -> listOfNotNull(lead, time) }.joinToString(" ")
+
+    /** [answer] split into its opening words and the time that matters, which is null when nothing is coming up. */
+    fun answerParts(status: SpotStatus): Pair<String, String?> {
+        val window = status.window ?: return "No alternate side coming up" to null
+        if (status.underWay) return "Parking restrictions end at" to time(window.end.toLocalTime())
         val days = ChronoUnit.DAYS.between(status.now.toLocalDate(), window.start.toLocalDate())
         val minutes = ChronoUnit.MINUTES.between(status.now, window.start).coerceAtLeast(1)
-        return "Parking restrictions begin " + when {
+        return "Parking restrictions begin" to when {
             days > 1 -> "in $days days"
             days == 1L -> "tomorrow"
             minutes >= 60 -> "in ${count(minutes / 60, "hour")}"
@@ -58,9 +61,10 @@ object SpotFormat {
         }
     }
 
-    fun describe(rule: AlternateSideRule) =
-        rule.days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.US) } +
-            " ${hours(rule.start, rule.end)}"
+    fun describe(rule: AlternateSideRule) = "${days(rule)} ${hours(rule.start, rule.end)}"
+
+    fun days(rule: AlternateSideRule) =
+        rule.days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.US) }
 
     fun time(time: LocalTime): String = time.format(TIME)
 

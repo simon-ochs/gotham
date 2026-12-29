@@ -1,6 +1,5 @@
 package com.aurox.gotham.presentation.spot
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aurox.gotham.domain.model.Block
@@ -11,17 +10,15 @@ import com.aurox.gotham.domain.parking.Blocks
 import com.aurox.gotham.domain.parking.LocationProvider
 import com.aurox.gotham.domain.repository.AddressRepository
 import com.aurox.gotham.domain.repository.SignRepository
-import com.aurox.gotham.domain.repository.VehicleRepository
 import com.aurox.gotham.domain.usecase.parking.SaveSpotUseCase
-import com.aurox.gotham.presentation.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 sealed interface SaveSpotStep {
     data object Start : SaveSpotStep
@@ -34,7 +31,6 @@ sealed interface SaveSpotStep {
 
 data class SaveSpotState(
     val step: SaveSpotStep = SaveSpotStep.Start,
-    val vehicleName: String = "",
     val coordinates: Coordinates? = null,
     val error: String? = null
 )
@@ -44,21 +40,11 @@ class SaveSpotViewModel @Inject constructor(
     private val location: LocationProvider,
     private val addresses: AddressRepository,
     private val signs: SignRepository,
-    private val saveSpot: SaveSpotUseCase,
-    vehicles: VehicleRepository,
-    savedStateHandle: SavedStateHandle
+    private val saveSpot: SaveSpotUseCase
 ) : ViewModel() {
-    private val vehicleId: Long = checkNotNull(savedStateHandle[Screen.SaveSpot.ARG_VEHICLE_ID])
     private val _state = MutableStateFlow(SaveSpotState())
     val state = _state.asStateFlow()
     private var job: Job? = null
-
-    init {
-        viewModelScope.launch {
-            val name = vehicles.getVehicleById(vehicleId)?.displayName.orEmpty()
-            _state.update { it.copy(vehicleName = name) }
-        }
-    }
 
     fun useCurrentLocation() = work("Finding your block…") {
         val here = location.current()
@@ -77,7 +63,7 @@ class SaveSpotViewModel @Inject constructor(
     fun save(block: Block, side: BlockSide) {
         val coordinates = _state.value.coordinates ?: return
         work("Saving…") {
-            saveSpot(vehicleId, coordinates, block, side)
+            saveSpot(coordinates, block, side)
             _state.update { it.copy(step = SaveSpotStep.Saved) }
         }
     }

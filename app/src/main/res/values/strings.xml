@@ -13,81 +13,71 @@
     <string name="error_unknown">An unexpected error occurred</string>
 
     <!-- Vehicle -->
-    <string name="vehicle_list_title">Vehicles</string>
-    <string name="vehicle_add_title">Add Vehicle</string>
-    <string name="vehicle_edit_title">Edit Vehicle</string>
-    <string name="vehicle_nickname">Nickname</string>
-    <string name="vehicle_nickname_hint">e.g., My Honda, Work Car</string>
-    <string name="vehicle_license_plate">License Plate</string>
+    <string name="vehicle_title">Your vehicle</string>
+    <string name="vehicle_change_note">Changing the plate removes the old plate\'s tickets from this phone. Your parking stays saved.</string>
+    <string name="vehicle_license_plate">License plate</string>
     <string name="vehicle_state">State</string>
-    <string name="vehicle_limit_reached">Maximum 5 vehicles allowed</string>
-    <string name="vehicle_delete_title">Delete Vehicle</string>
-    <string name="vehicle_delete_message">Delete \"%1$s\" and all its tickets?</string>
-    <string name="vehicle_empty_state">No vehicles added yet</string>
-    <string name="vehicle_empty_state_description">Add a vehicle to see violations</string>
-    <string name="vehicle_save_button">Save Vehicle</string>
+    <string name="vehicle_save_button">Save vehicle</string>
 
     <!-- Ticket -->
-    <string name="ticket_empty_state">No parking tickets found</string>
-    <string name="ticket_empty_state_description">Great news! You have no parking tickets.</string>
-    <string name="ticket_summons_number">Summons #</string>
+    <string name="ticket_empty_state">No tickets to show</string>
+    <string name="ticket_empty_state_description">City records list no tickets that match. Change the filters to see others.</string>
+    <string name="ticket_summons_number">Summons number</string>
     <string name="ticket_date">Date</string>
     <string name="ticket_time">Time</string>
     <string name="ticket_location">Location</string>
-    <string name="ticket_fine_amount">Fine Amount</string>
-    <string name="ticket_amount_due">Amount Due</string>
-    <string name="ticket_adjudication_status">Adjudication Status</string>
+    <string name="ticket_fine_amount">Fine</string>
+    <string name="ticket_amount_due">Amount due</string>
+    <string name="ticket_adjudication_status">Hearing status</string>
     <string name="ticket_paid">Paid</string>
-    <string name="ticket_paid_user_marked">Paid (Marked)</string>
+    <string name="ticket_paid_user_marked">Marked as paid</string>
     <string name="ticket_unpaid">Unpaid</string>
-    <string name="ticket_new_badge">NEW</string>
-    <string name="ticket_filter_all">All Vehicles</string>
-    <string name="ticket_view_summons">View Summons</string>
-    <string name="ticket_mark_paid_local">Mark as Paid</string>
-    <string name="ticket_undo_mark_paid_local">Unmark as Paid</string>
+    <string name="ticket_new_badge">New</string>
+    <string name="ticket_view_summons">View summons</string>
+    <string name="ticket_mark_paid_local">Mark as paid</string>
+    <string name="ticket_undo_mark_paid_local">Unmark as paid</string>
     <string name="ticket_user_marked_note">You chose to mark this ticket as paid. Reminders are suppressed while the override is in place. This will be updated when the city\'s systems reflect the new status.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_enable_notifications">Enable Notifications</string>
+    <string name="settings_enable_notifications">Enable notifications</string>
     <string name="settings_check_frequency">Check Frequency</string>
     <string name="settings_check_frequency_6h">Every 6 hours</string>
     <string name="settings_check_frequency_12h">Every 12 hours</string>
     <string name="settings_check_frequency_24h">Every 24 hours</string>
     <string name="settings_reminders">Unpaid Ticket Reminders</string>
-    <string name="settings_enable_reminders">Enable Reminders</string>
+    <string name="settings_enable_reminders">Enable reminders</string>
     <string name="settings_reminders_description">Get reminders about unpaid tickets and upcoming deadlines</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %s</string>
     <string name="settings_last_check">Last check: %s</string>
     <string name="settings_last_check_never">Never</string>
     <string name="settings_legal">Legal</string>
-    <string name="settings_privacy_policy">Privacy Policy</string>
-    <string name="settings_terms_of_service">Terms of Service</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_terms_of_service">Terms of service</string>
 
     <!-- Legal -->
-    <string name="privacy_policy_content">This app does not require an account. Your vehicles, tickets and parked spots are stored on your device. We have no servers and never receive them.\n\nTo do its job, the app sends some information directly to these services:\n\n• To find your tickets, your license plate and state go to NYC Open Data.\n\n• To map your tickets, their summons numbers go to NYC Open Data and their addresses go to NYC GeoSearch.\n\n• To find your block when you save a parked spot, your location or the address you type goes to NYC GeoSearch, run by the Department of City Planning.\n\n• To look up parking signs and past tickets, the area around your parked spot, its street and nearby house numbers go to NYC Open Data. This repeats daily while a spot is saved.\n\n• Maps are provided by Google Maps, which receives the area you view.\n\nYour location is read only when you save a parked spot, never in the background. Deleting a spot removes it from your device.\n\nThis app does not collect analytics, usage data, or any form of tracking information.</string>
+    <string name="privacy_policy_content">This app does not require an account. Your vehicle, tickets and parked spot are stored on your device. We have no servers and never receive them.\n\nTo do its job, the app sends some information directly to these services:\n\n• To find your tickets, your license plate and state go to NYC Open Data.\n\n• To map your tickets, their summons numbers go to NYC Open Data and their addresses go to NYC GeoSearch.\n\n• To find your block when you save a parked spot, your location or the address you type goes to NYC GeoSearch, run by the Department of City Planning.\n\n• To look up parking signs and past tickets, the area around your parked spot, its street and nearby house numbers go to NYC Open Data. This repeats daily while a spot is saved.\n\n• Maps are provided by Google Maps, which receives the area you view.\n\nYour location is read only while the app is open, to show it on the map and to save your parked spot. It is never read in the background. Deleting a spot removes it from your device.\n\nThis app does not collect analytics, usage data, or any form of tracking information.</string>
     <string name="terms_of_service_content">This app is provided for informational purposes only and is not affiliated with, endorsed by, or connected to the City of New York or any NYC agency.\n\nNo guarantee is made regarding the accuracy, completeness, or timeliness of the data displayed. You are solely responsible for verifying all information through official NYC sources at nyc.gov.\n\nThe developers of this app shall not be held liable for any missed tickets, fines, penalties, or other consequences resulting from reliance on information provided by this app.\n\nBy using this app, you acknowledge and accept these terms.</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_title">Welcome to Gotham</string>
-    <string name="onboarding_description">Monitor your NYC parking tickets and get notified when new ones appear. Because everything is totally fine.</string>
-    <string name="onboarding_button">Add Your First Vehicle</string>
+    <string name="onboarding_title">Street parking in New York, with fair warning</string>
+    <string name="onboarding_description">Save your parking to see when alternate side begins and when tickets are usually written. Gotham also checks city records for new tickets on your plate.</string>
+    <string name="onboarding_button">Add your vehicle</string>
 
     <!-- Navigation -->
-    <string name="nav_home">Home</string>
+    <string name="nav_parking">Parking</string>
     <string name="nav_tickets">Tickets</string>
-    <string name="nav_vehicles">Vehicles</string>
     <string name="nav_settings">Settings</string>
 
-    <!-- Home -->
-    <string name="home_total_balance_due">Total Amount Owed</string>
-    <string name="home_your_vehicles">Your Vehicles</string>
-    <string name="home_add_new">+ Add New</string>
-    <string name="home_parked_here">I parked here</string>
-    <string name="home_add_vehicle">Add Vehicle</string>
-    <string name="home_view_tickets">View Tickets</string>
+    <!-- Parking -->
+    <string name="parking_save">Save parking</string>
+    <string name="parking_empty_title">Where did you park?</string>
+    <string name="parking_empty_description">Save the spot to see when alternate side begins and when tickets are usually written there.</string>
+
+    <!-- Tickets -->
+    <string name="ticket_total_owed">Total owed</string>
     <string name="map_title">Map view</string>
     <string name="ticket_view_on_map">View on map</string>
     <string name="list_view">List view</string>

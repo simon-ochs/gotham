@@ -10,7 +10,7 @@ A native Android app (Kotlin) that helps NYC drivers avoid alternate side ticket
 
 ## Features
 
-- Parked spot for each of up to 5 vehicles
+- One vehicle and its parked spot, shown on a map
 - Alerts the evening before and shortly before alternate side parking
 - Ticket times for your block, from three years of city data
 - Alternate side suspensions, including same-day ones

@@ -18,9 +18,6 @@ object Constants {
     const val DEFAULT_CHECK_HOUR = 8
     const val WORK_FLEX_INTERVAL_MINUTES = 15L
 
-    // Vehicle
-    const val MAX_VEHICLES = 5
-
     // Ticket Age Thresholds
     const val PAYABLE_TICKET_AGE_DAYS = 100L
 

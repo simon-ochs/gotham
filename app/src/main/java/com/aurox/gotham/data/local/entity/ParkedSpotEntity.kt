@@ -2,24 +2,13 @@ package com.aurox.gotham.data.local.entity
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 
-@Entity(
-    tableName = "parked_spots",
-    foreignKeys = [
-        ForeignKey(
-            entity = VehicleEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["vehicle_id"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ]
-)
+/** The app tracks one vehicle, so the table never holds more than one row. */
+@Entity(tableName = "parked_spot")
 data class ParkedSpotEntity(
     @PrimaryKey
-    @ColumnInfo(name = "vehicle_id")
-    val vehicleId: Long,
+    val id: Int = 1,
     val latitude: Double,
     val longitude: Double,
     val street: String,

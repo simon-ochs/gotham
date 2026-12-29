@@ -11,17 +11,15 @@ object SuspensionCheck {
 
     /** When to next ask 311, shortly before the last alert. It only knows about the current day. */
     fun next(
-        spots: List<ParkedSpot>,
+        spot: ParkedSpot?,
         settings: AlertSettings,
         suspensions: Map<LocalDate, Suspension>,
         now: LocalDateTime
     ): LocalDateTime? {
-        if (!settings.any) return null
-        return spots.mapNotNull { spot ->
-            PostedWindows.upcoming(spot.blockFace.rules, now, suspensions.keys)
-                .map { it.start to it.start.minusMinutes(settings.leadMinutes + HEAD_START_MINUTES) }
-                .firstOrNull { (start, check) -> check > now && check.toLocalDate() == start.toLocalDate() }
-                ?.second
-        }.minOrNull()
+        if (spot == null || !settings.any) return null
+        return PostedWindows.upcoming(spot.blockFace.rules, now, suspensions.keys)
+            .map { it.start to it.start.minusMinutes(settings.leadMinutes + HEAD_START_MINUTES) }
+            .firstOrNull { (start, check) -> check > now && check.toLocalDate() == start.toLocalDate() }
+            ?.second
     }
 }

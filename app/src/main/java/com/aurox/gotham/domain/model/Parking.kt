@@ -53,7 +53,6 @@ data class Place(val coordinates: Coordinates, val streets: List<String>)
 data class ParkingAddress(val houseNumber: String, val street: String, val borough: String)
 
 data class ParkedSpot(
-    val vehicleId: Long,
     val coordinates: Coordinates,
     val blockFace: BlockFace,
     val address: ParkingAddress?,

@@ -1,7 +1,6 @@
 package com.aurox.gotham.presentation.ticket.list
 
 import com.aurox.gotham.domain.model.Ticket
-import com.aurox.gotham.domain.model.Vehicle
 
 enum class TicketTypeFilter(val displayName: String) {
     ALL("All"),
@@ -25,8 +24,6 @@ data class TicketListState(
     val unseenCount: Int = 0,
     val selectedTypeFilter: TicketTypeFilter = TicketTypeFilter.ALL,
     val selectedStatusFilter: TicketStatusFilter = TicketStatusFilter.ALL,
-    val selectedVehicleId: Long? = null,
-    val availableVehicles: List<Vehicle> = emptyList(),
     val showOlderUnresolved: Boolean = false,
     val hiddenOlderUnresolvedCount: Int = 0,
     val totalAmountOwed: Double = 0.0,

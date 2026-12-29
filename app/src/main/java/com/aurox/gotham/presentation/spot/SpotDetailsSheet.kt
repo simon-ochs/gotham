@@ -24,7 +24,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aurox.gotham.domain.model.DayHistory
 import com.aurox.gotham.domain.model.RiskLevel
@@ -65,7 +64,7 @@ fun SpotDetailsSheet(
             if (history.size > 1) DayTabs(history, picked) { picked = it }
             Text(
                 SpotFormat.ticketTimes(status.spot, shown, risk, failed),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.headlineSmall
             )
             Text(
                 "Posted ${SpotFormat.hours(shown.rule.start, shown.rule.end)}",
@@ -75,7 +74,7 @@ fun SpotDetailsSheet(
                 TicketChart(shown, risk, detailed = true)
                 RiskPicker(risk, onRiskChange)
                 Text(
-                    "Based on ${shown.days.size} ticketed days in the past 3 years. Not a guarantee.",
+                    "${risk.finePrint} Based on ${shown.days.size} ticketed days in the past 3 years. Not a guarantee.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -87,22 +86,18 @@ fun SpotDetailsSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RiskPicker(risk: RiskLevel, onRiskChange: (RiskLevel) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Risk at each end", fontWeight = FontWeight.Bold)
-        Text(
-            "The share of ticketed days when tickets started before this window, and the share when they ended after it.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(RISK_TITLE, style = MaterialTheme.typography.titleMedium)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             RiskLevel.entries.forEachIndexed { index, level ->
                 SegmentedButton(
                     selected = level == risk,
                     onClick = { onRiskChange(level) },
-                    shape = SegmentedButtonDefaults.itemShape(index, RiskLevel.entries.size)
-                ) { Text("${level.percent}%") }
+                    shape = SegmentedButtonDefaults.itemShape(index, RiskLevel.entries.size, MaterialTheme.shapes.medium)
+                ) { Text(level.label) }
             }
         }
+        Text(risk.summary, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

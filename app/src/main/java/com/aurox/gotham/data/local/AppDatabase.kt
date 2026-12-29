@@ -13,7 +13,7 @@ import com.aurox.gotham.data.local.entity.VehicleEntity
 
 @Database(
     entities = [VehicleEntity::class, TicketEntity::class, DeadlineReminderEventEntity::class, ParkedSpotEntity::class],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

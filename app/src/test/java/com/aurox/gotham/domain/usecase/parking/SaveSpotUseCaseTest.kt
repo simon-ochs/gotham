@@ -38,7 +38,7 @@ class SaveSpotUseCaseTest {
 
     private suspend fun save(): ParkedSpot {
         val saved = slot<ParkedSpot>()
-        saveSpot(7, StatePlane.toLatLon(980690.0, 200280.0), block, side)
+        saveSpot(StatePlane.toLatLon(980690.0, 200280.0), block, side)
         coVerify { spots.save(capture(saved)) }
         coVerify { alerts.reschedule() }
         return saved.captured
@@ -63,7 +63,7 @@ class SaveSpotUseCaseTest {
         coEvery { addresses.addressesAt(any()) } throws IOException()
         assertNull(save().address)
         coEvery { addresses.addressesAt(any()) } coAnswers { awaitCancellation() }
-        saveSpot(8, StatePlane.toLatLon(980690.0, 200280.0), block, side)
-        coVerify { spots.save(match { it.vehicleId == 8L && it.address == null }) }
+        saveSpot(StatePlane.toLatLon(980690.0, 200280.0), block, side)
+        coVerify(exactly = 2) { spots.save(match { it.address == null }) }
     }
 }

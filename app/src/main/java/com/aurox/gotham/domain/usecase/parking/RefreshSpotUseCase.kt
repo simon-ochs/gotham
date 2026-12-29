@@ -11,8 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
-/** Brings every saved spot's signs, ticket history and suspensions up to date. */
-class RefreshSpotsUseCase @Inject constructor(
+/** Brings the saved spot's signs, ticket history and suspensions up to date. */
+class RefreshSpotUseCase @Inject constructor(
     private val spots: ParkedSpotRepository,
     private val signs: SignRepository,
     private val findAddress: FindSpotAddressUseCase,
@@ -25,11 +25,12 @@ class RefreshSpotsUseCase @Inject constructor(
     /** False if any download failed. The rest is still saved. */
     suspend operator fun invoke(): Boolean {
         suspensions.refresh()
-        val signsDone = spots.spots.first().map { attempt { refreshSigns(it) } }
-        val historyDone = spots.spots.first().map { attempt { refreshHistory(it) } }
+        val signsDone = attempt { spots.spot.first()?.let { refreshSigns(it) } }
+        // Read again, since the signs may have filled in the address the history needs.
+        val historyDone = attempt { spots.spot.first()?.let { refreshHistory(it) } }
         checkSuspension()
         alerts.reschedule()
-        return (signsDone + historyDone).all { it }
+        return signsDone && historyDone
     }
 
     /** Keeps the saved hours when the city lists none, since a gap in the data doesn't mean the signs are gone. */

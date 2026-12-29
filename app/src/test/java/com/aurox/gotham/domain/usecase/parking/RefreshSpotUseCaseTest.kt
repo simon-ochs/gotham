@@ -23,12 +23,12 @@ import java.io.IOException
 import java.time.DayOfWeek.MONDAY
 import java.time.LocalTime
 
-class RefreshSpotsUseCaseTest {
+class RefreshSpotUseCaseTest {
     private val rule = AlternateSideRule(setOf(MONDAY), LocalTime.of(8, 30), LocalTime.of(9, 0))
     private val changed = rule.copy(end = LocalTime.of(10, 0))
-    private val spot = createSpot(1, rule)
+    private val parked = createSpot(rule)
     private val spots = mockk<ParkedSpotRepository>(relaxUnitFun = true) {
-        every { spots } returns flowOf(listOf(spot))
+        every { spot } returns flowOf(parked)
         coEvery { saveRules(any()) } returns true
     }
     private val signs = mockk<SignRepository>()
@@ -38,7 +38,7 @@ class RefreshSpotsUseCaseTest {
     private val check = mockk<CheckSameDaySuspensionUseCase>(relaxUnitFun = true)
     private val notifier = mockk<ParkingNotifier>(relaxUnitFun = true)
     private val alerts = mockk<AlertScheduler>(relaxUnitFun = true)
-    private val refresh = RefreshSpotsUseCase(spots, signs, findAddress, history, suspensions, check, notifier, alerts)
+    private val refresh = RefreshSpotUseCase(spots, signs, findAddress, history, suspensions, check, notifier, alerts)
 
     private fun list(vararg rules: AlternateSideRule) = coEvery { signs.nearbyBlocks(any()) } returns listOf(
         Block("1 AVENUE", "EAST 11 STREET", "EAST 10 STREET", listOf(BlockSide("E", rules.toList(), emptyList())), 0.0)
@@ -79,14 +79,14 @@ class RefreshSpotsUseCaseTest {
         list(rule)
         coEvery { findAddress(any(), any(), any()) } returns address
         refresh()
-        coVerify { spots.saveAddress(spot, address) }
+        coVerify { spots.saveAddress(parked, address) }
     }
 
     @Test
     fun `a failed download still refreshes the rest`() = runTest {
         coEvery { signs.nearbyBlocks(any()) } throws IOException()
         assertFalse(refresh())
-        coVerify { history(spot) }
+        coVerify { history(parked) }
         coVerify { check() }
         coVerify { alerts.reschedule() }
     }

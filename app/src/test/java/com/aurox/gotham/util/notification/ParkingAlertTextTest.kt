@@ -16,7 +16,7 @@ class ParkingAlertTextTest {
     private val monday = LocalDate.of(2026, 12, 7)
     private val rule = AlternateSideRule(setOf(MONDAY), LocalTime.of(8, 30), LocalTime.of(9, 0))
     private val window = PostedWindow(monday.atTime(8, 30), monday.atTime(9, 0), rule)
-    private val alert = DueAlert(createSpot(1, rule), window, null)
+    private val alert = DueAlert(createSpot(rule), window, null)
 
     @Test
     fun `titles say which day`() {
@@ -46,6 +46,6 @@ class ParkingAlertTextTest {
     @Test
     fun `lists changed hours`() = assertEquals(
         "1st Ave, east side. Now Mon 8:30 \u2013 9:00 AM.",
-        ParkingAlertText.hoursChanged(createSpot(1, rule))
+        ParkingAlertText.hoursChanged(createSpot(rule))
     )
 }

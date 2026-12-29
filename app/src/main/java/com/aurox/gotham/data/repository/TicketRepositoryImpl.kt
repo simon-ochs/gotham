@@ -35,23 +35,9 @@ class TicketRepositoryImpl @Inject constructor(
             .map { it.toDomainList() }
     }
 
-    override fun getTicketsByVehicleId(vehicleId: Long): Flow<List<Ticket>> {
-        return ticketDao.getTicketsByVehicleId(vehicleId)
-            .map { it.toDomainList() }
-    }
-
-    override suspend fun getTicketBySummonsNumber(summonsNumber: String): Ticket? {
-        return ticketDao.getTicketBySummonsNumber(summonsNumber)?.toDomain()
-    }
-
     override fun observeTicketBySummonsNumber(summonsNumber: String): Flow<Ticket?> {
         return ticketDao.observeTicketBySummonsNumber(summonsNumber)
             .map { it?.toDomain() }
-    }
-
-    override fun getNewTickets(thresholdDate: LocalDateTime): Flow<List<Ticket>> {
-        return ticketDao.getNewTickets(thresholdDate.toString())
-            .map { it.toDomainList() }
     }
 
     override fun getNewTicketCount(thresholdDate: LocalDateTime): Flow<Int> {
@@ -66,40 +52,9 @@ class TicketRepositoryImpl @Inject constructor(
         ticketDao.markAllTicketsAsSeen()
     }
 
-    override suspend fun deleteTicketsForVehicle(vehicleId: Long) {
-        ticketDao.deleteTicketsByVehicleId(vehicleId)
-    }
+    override suspend fun deleteAllTickets() = ticketDao.deleteAllTickets()
 
-    override suspend fun fetchTicketsForVehicle(vehicle: Vehicle): Result<List<Ticket>> {
-        return try {
-            val whereClause = NycOpenDataApi.buildWhereClause(
-                vehicle.licensePlate,
-                vehicle.state.code
-            )
-
-            val ticketDtos = api.getTickets(whereClause = whereClause)
-            val tickets = ticketDtos.toEntityList(vehicle.id).map { it.toDomain() }
-
-            Result.Success(tickets)
-        } catch (e: IOException) {
-            Result.Error(NetworkError.NoInternet, e.message)
-        } catch (e: SocketTimeoutException) {
-            Result.Error(NetworkError.Timeout, e.message)
-        } catch (e: HttpException) {
-            val error = when (e.code()) {
-                429 -> NetworkError.RateLimit
-                401, 403 -> NetworkError.Unauthorized
-                404 -> NetworkError.NotFound
-                in 500..599 -> NetworkError.ServerError
-                else -> NetworkError.Unknown(e.code())
-            }
-            Result.Error(error, e.message())
-        } catch (e: Exception) {
-            Result.Error(NetworkError.Unknown(), e.message)
-        }
-    }
-
-    override suspend fun syncTicketsForVehicle(vehicle: Vehicle): Result<List<Ticket>> {
+    override suspend fun sync(vehicle: Vehicle): Result<List<Ticket>> {
         return try {
             val whereClause = NycOpenDataApi.buildWhereClause(
                 vehicle.licensePlate,
@@ -108,9 +63,9 @@ class TicketRepositoryImpl @Inject constructor(
 
             val ticketDtos = api.getTickets(whereClause = whereClause)
 
-            val existingSummonsNumbers = ticketDao.getSummonsNumbersByVehicle(vehicle.id).toSet()
+            val existingSummonsNumbers = ticketDao.getAllSummonsNumbers().toSet()
 
-            val ticketEntities = ticketDtos.toEntityList(vehicle.id)
+            val ticketEntities = ticketDtos.toEntityList()
 
             val newTickets = mutableListOf<Ticket>()
 
@@ -153,28 +108,6 @@ class TicketRepositoryImpl @Inject constructor(
                 else -> NetworkError.Unknown(e.code())
             }
             Result.Error(error, e.message())
-        } catch (e: Exception) {
-            Result.Error(NetworkError.Unknown(), e.message)
-        }
-    }
-
-    override suspend fun checkForNewTickets(vehicles: List<Vehicle>): Result<List<Ticket>> {
-        return try {
-            val allNewTickets = mutableListOf<Ticket>()
-
-            vehicles.forEach { vehicle ->
-                when (val result = syncTicketsForVehicle(vehicle)) {
-                    is Result.Success -> allNewTickets.addAll(result.data)
-                    is Result.Error -> {
-                        if (result.error is NetworkError.RateLimit) {
-                            return result
-                        }
-                    }
-                    is Result.Loading -> { }
-                }
-            }
-
-            Result.Success(allNewTickets)
         } catch (e: Exception) {
             Result.Error(NetworkError.Unknown(), e.message)
         }

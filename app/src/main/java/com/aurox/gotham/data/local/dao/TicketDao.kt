@@ -13,22 +13,11 @@ interface TicketDao {
     @Query("SELECT * FROM tickets ORDER BY issue_date_time DESC, summons_number DESC")
     fun getAllTickets(): Flow<List<TicketEntity>>
 
-    @Query("SELECT * FROM tickets WHERE vehicle_id = :vehicleId ORDER BY issue_date_time DESC, summons_number DESC")
-    fun getTicketsByVehicleId(vehicleId: Long): Flow<List<TicketEntity>>
-
     @Query("SELECT * FROM tickets WHERE summons_number = :summonsNumber")
     suspend fun getTicketBySummonsNumber(summonsNumber: String): TicketEntity?
 
     @Query("SELECT * FROM tickets WHERE summons_number = :summonsNumber")
     fun observeTicketBySummonsNumber(summonsNumber: String): Flow<TicketEntity?>
-
-    @Query("""
-        SELECT * FROM tickets
-        WHERE is_new = 1
-        AND amount_due > 0
-        AND issue_date_time >= :thresholdDate
-    """)
-    fun getNewTickets(thresholdDate: String): Flow<List<TicketEntity>>
 
     @Query("""
         SELECT COUNT(*) FROM tickets
@@ -37,9 +26,6 @@ interface TicketDao {
         AND issue_date_time >= :thresholdDate
     """)
     fun getNewTicketCount(thresholdDate: String): Flow<Int>
-
-    @Query("SELECT COUNT(*) FROM tickets WHERE is_new = 1 AND vehicle_id = :vehicleId")
-    fun getNewTicketCountByVehicle(vehicleId: Long): Flow<Int>
 
     @Query("UPDATE tickets SET is_new = 0 WHERE summons_number = :summonsNumber")
     suspend fun markTicketAsSeen(summonsNumber: String)
@@ -90,9 +76,6 @@ interface TicketDao {
     @Query("DELETE FROM tickets WHERE summons_number = :summonsNumber")
     suspend fun deleteTicketBySummonsNumber(summonsNumber: String)
 
-    @Query("DELETE FROM tickets WHERE vehicle_id = :vehicleId")
-    suspend fun deleteTicketsByVehicleId(vehicleId: Long)
-
     @Query("DELETE FROM tickets")
     suspend fun deleteAllTickets()
 
@@ -101,9 +84,6 @@ interface TicketDao {
 
     @Query("SELECT summons_number FROM tickets")
     suspend fun getAllSummonsNumbers(): List<String>
-
-    @Query("SELECT summons_number FROM tickets WHERE vehicle_id = :vehicleId")
-    suspend fun getSummonsNumbersByVehicle(vehicleId: Long): List<String>
 
     @Query("""
         SELECT COUNT(*) FROM tickets

@@ -29,7 +29,8 @@ object DatabaseModule {
             AppDatabase::class.java,
             Constants.DATABASE_NAME
         )
-            .addMigrations(*com.aurox.gotham.data.local.migration.Migrations.ALL)
+            // Version 10 started over with a single vehicle. Later versions need migrations.
+            .fallbackToDestructiveMigrationFrom(dropAllTables = true, *IntArray(9) { it + 1 })
             .build()
     }
 

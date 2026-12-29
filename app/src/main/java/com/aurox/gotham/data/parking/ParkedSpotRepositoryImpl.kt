@@ -15,32 +15,30 @@ class ParkedSpotRepositoryImpl @Inject constructor(
     private val dao: ParkedSpotDao,
     private val mapper: ParkedSpotMapper
 ) : ParkedSpotRepository {
-    override val spots = dao.observeAll().map { it.map(mapper::toDomain) }
+    override val spot = dao.observe().map { it?.let(mapper::toDomain) }
 
     override suspend fun save(spot: ParkedSpot) = dao.save(mapper.toEntity(spot))
 
     override suspend fun saveRules(spot: ParkedSpot): Boolean {
         val face = spot.blockFace
         return dao.saveRules(
-            spot.vehicleId, face.street, face.fromStreet, face.toStreet, face.side, mapper.rulesToJson(face.rules)
+            face.street, face.fromStreet, face.toStreet, face.side, mapper.rulesToJson(face.rules)
         ) > 0
     }
 
     override suspend fun saveAddress(spot: ParkedSpot, address: ParkingAddress) {
         val face = spot.blockFace
         dao.saveAddress(
-            spot.vehicleId, face.street, face.fromStreet, face.toStreet, face.side,
+            face.street, face.fromStreet, face.toStreet, face.side,
             address.houseNumber, address.street, address.borough
         )
     }
 
     override suspend fun saveHistory(
-        vehicleId: Long,
         address: ParkingAddress,
         ticketTimes: List<LocalDateTime>,
         fetchedAt: Instant
     ) = dao.saveHistory(
-        vehicleId,
         address.houseNumber,
         address.street,
         address.borough,
@@ -48,5 +46,5 @@ class ParkedSpotRepositoryImpl @Inject constructor(
         fetchedAt.toEpochMilli()
     )
 
-    override suspend fun delete(vehicleId: Long) = dao.delete(vehicleId)
+    override suspend fun delete() = dao.delete()
 }

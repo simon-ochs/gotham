@@ -21,11 +21,11 @@ class PostDueAlertsUseCase @Inject constructor(
     /** Posts what was due at [at], the time the alarm was set for. */
     suspend operator fun invoke(at: LocalDateTime) {
         NextAlert.find(
-            spots.spots.first(),
+            spots.spot.first(),
             settings.alerts.first(),
             suspensions.suspensions.first(),
             after = at.minusNanos(1),
             now = LocalDateTime.now(clock)
-        )?.takeIf { it.at == at }?.due?.forEach { notifier.alert(it) }
+        )?.takeIf { it.at == at }?.let { notifier.alert(it.due) }
     }
 }

@@ -48,7 +48,7 @@ class AlertSchedulerImpl @Inject constructor(
 
     private suspend fun schedule(handled: Boolean) = mutex.withLock {
         val now = LocalDateTime.now(clock)
-        val saved = spots.spots.first()
+        val saved = spots.spot.first()
         val settings = settings.alerts.first()
         val suspensions = suspensions.suspensions.first()
         val missed = dataStore.data.first()[pendingKey]?.let(LocalDateTime::parse)?.takeIf { !handled && it <= now }
@@ -58,7 +58,7 @@ class AlertSchedulerImpl @Inject constructor(
         set(ParkingAlertReceiver.ACTION_ALERT, next?.at)
         set(ParkingAlertReceiver.ACTION_CHECK, SuspensionCheck.next(saved, settings, suspensions, now))
 
-        if (saved.isEmpty()) workManagerScheduler.cancelSpotRefresh() else workManagerScheduler.scheduleSpotRefresh()
+        if (saved == null) workManagerScheduler.cancelSpotRefresh() else workManagerScheduler.scheduleSpotRefresh()
     }
 
     private fun set(action: String, at: LocalDateTime?) {

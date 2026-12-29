@@ -33,7 +33,6 @@ class ParkedSpotMapper @Inject constructor(moshi: Moshi) {
     )
 
     fun toEntity(spot: ParkedSpot) = ParkedSpotEntity(
-        vehicleId = spot.vehicleId,
         latitude = spot.coordinates.latitude,
         longitude = spot.coordinates.longitude,
         street = spot.blockFace.street,
@@ -49,7 +48,6 @@ class ParkedSpotMapper @Inject constructor(moshi: Moshi) {
     )
 
     fun toDomain(entity: ParkedSpotEntity) = ParkedSpot(
-        vehicleId = entity.vehicleId,
         coordinates = Coordinates(entity.latitude, entity.longitude),
         blockFace = BlockFace(
             entity.street,

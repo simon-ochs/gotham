@@ -173,7 +173,6 @@ class TicketLocationRepositoryImplTest {
         firstSeenAt: Long = System.currentTimeMillis()
     ) = TicketEntity(
         summonsNumber = SUMMONS,
-        vehicleId = 1L,
         plate = "ABC1234",
         state = "NY",
         licenseType = "PAS",

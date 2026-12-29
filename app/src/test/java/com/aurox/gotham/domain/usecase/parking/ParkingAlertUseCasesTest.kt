@@ -27,7 +27,7 @@ class ParkingAlertUseCasesTest {
     private val monday = LocalDate.of(2026, 12, 7)
     private val rule = AlternateSideRule(setOf(MONDAY), LocalTime.of(8, 30), LocalTime.of(9, 0))
     private val spots = mockk<ParkedSpotRepository> {
-        every { spots } returns flowOf(listOf(createSpot(1, rule), createSpot(2, rule.copy(days = setOf(MONDAY.plus(1))))))
+        every { spot } returns flowOf(createSpot(rule))
     }
     private val suspensions = mockk<SuspensionRepository> { every { suspensions } returns flowOf(emptyMap()) }
     private val settings = mockk<ParkingSettingsRepository> { every { alerts } returns flowOf(AlertSettings()) }
@@ -47,7 +47,7 @@ class ParkingAlertUseCasesTest {
         coEvery { suspensions.refresh() } coAnswers { awaitCancellation() }
         coEvery { suspensions.checkToday() } coAnswers { awaitCancellation() }
         post(monday.atTime(8, 0))
-        coVerify(exactly = 1) { notifier.alert(match { it.spot.vehicleId == 1L && it.suspension == null }) }
+        coVerify(exactly = 1) { notifier.alert(match { it.suspension == null }) }
     }
 
     @Test
@@ -59,10 +59,13 @@ class ParkingAlertUseCasesTest {
     @Test
     fun `a new same-day suspension is announced only where the user would have moved`() = runTest {
         val snow = Suspension(monday, "Snow", sameDay = true)
+        coEvery { suspensions.checkToday() } returns snow.copy(date = monday.minusDays(1))
+        check(monday.minusDays(1).atTime(7, 45))
+        coVerify(exactly = 0) { notifier.alert(any()) }
         coEvery { suspensions.checkToday() } returns snow
         check(monday.atTime(7, 45))
         coVerify(exactly = 1) { notifier.alert(any()) }
-        coVerify { notifier.alert(match { it.spot.vehicleId == 1L && it.suspension == snow }) }
+        coVerify { notifier.alert(match { it.suspension == snow }) }
     }
 
     @Test

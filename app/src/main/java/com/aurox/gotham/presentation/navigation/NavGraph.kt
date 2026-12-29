@@ -3,9 +3,11 @@ package com.aurox.gotham.presentation.navigation
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -13,8 +15,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import com.aurox.gotham.presentation.theme.DarkerCardBackground
-import com.aurox.gotham.presentation.theme.GoldenYellow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -29,19 +29,21 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.aurox.gotham.R
 import com.aurox.gotham.data.worker.WorkManagerScheduler
-import com.aurox.gotham.presentation.home.HomeScreen
 import com.aurox.gotham.presentation.onboarding.OnboardingScreen
 import com.aurox.gotham.presentation.settings.SettingsScreen
+import com.aurox.gotham.presentation.spot.ParkingScreen
 import com.aurox.gotham.presentation.spot.SaveSpotScreen
-import com.aurox.gotham.presentation.spot.SpotScreen
+import com.aurox.gotham.presentation.theme.Asphalt
+import com.aurox.gotham.presentation.theme.Envelope
 import com.aurox.gotham.presentation.ticket.detail.TicketDetailScreen
 import com.aurox.gotham.presentation.ticket.list.TicketListScreen
-import com.aurox.gotham.presentation.vehicle.add.AddEditVehicleScreen
+import com.aurox.gotham.presentation.vehicle.VehicleScreen
 
 @Composable
 fun NavGraph(
     navController: NavHostController,
     startDestination: String,
+    unseenTickets: Int,
     dataStore: DataStore<Preferences>,
     workManagerScheduler: WorkManagerScheduler
 ) {
@@ -49,7 +51,7 @@ fun NavGraph(
     val currentRoute = navBackStackEntry?.destination?.route
 
     val showBottomBar = currentRoute in listOf(
-        Screen.Home.route,
+        Screen.Parking.route,
         Screen.Settings.route
     ) || currentRoute?.startsWith("ticket_list") == true
 
@@ -58,31 +60,31 @@ fun NavGraph(
         bottomBar = {
             if (showBottomBar) {
                 val navItemColors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = GoldenYellow,
-                    selectedTextColor = GoldenYellow,
-                    indicatorColor = DarkerCardBackground,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    indicatorColor = MaterialTheme.colorScheme.primary,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 NavigationBar(
-                    containerColor = DarkerCardBackground
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     NavigationBarItem(
-                        selected = currentRoute == Screen.Home.route,
+                        selected = currentRoute == Screen.Parking.route,
                         onClick = {
-                            if (currentRoute != Screen.Home.route) {
-                                navController.navigate(Screen.Home.route) {
-                                    popUpTo(Screen.Home.route) { inclusive = true }
+                            if (currentRoute != Screen.Parking.route) {
+                                navController.navigate(Screen.Parking.route) {
+                                    popUpTo(Screen.Parking.route) { inclusive = true }
                                 }
                             }
                         },
                         icon = {
                             Icon(
-                                Icons.Default.Home,
-                                contentDescription = stringResource(R.string.nav_home)
+                                Icons.Default.LocalParking,
+                                contentDescription = stringResource(R.string.nav_parking)
                             )
                         },
-                        label = { Text(stringResource(R.string.nav_home)) },
+                        label = { Text(stringResource(R.string.nav_parking)) },
                         colors = navItemColors
                     )
                     NavigationBarItem(
@@ -90,15 +92,23 @@ fun NavGraph(
                         onClick = {
                             if (currentRoute?.startsWith("ticket_list") != true) {
                                 navController.navigate(Screen.TicketList.createRoute()) {
-                                    popUpTo(Screen.Home.route)
+                                    popUpTo(Screen.Parking.route)
                                 }
                             }
                         },
                         icon = {
-                            Icon(
-                                Icons.Default.Receipt,
-                                contentDescription = stringResource(R.string.nav_tickets)
-                            )
+                            BadgedBox(
+                                badge = {
+                                    if (unseenTickets > 0) {
+                                        Badge(containerColor = Envelope, contentColor = Asphalt) { Text("$unseenTickets") }
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    Icons.Default.Receipt,
+                                    contentDescription = stringResource(R.string.nav_tickets)
+                                )
+                            }
                         },
                         label = { Text(stringResource(R.string.nav_tickets)) },
                         colors = navItemColors
@@ -108,7 +118,7 @@ fun NavGraph(
                         onClick = {
                             if (currentRoute != Screen.Settings.route) {
                                 navController.navigate(Screen.Settings.route) {
-                                    popUpTo(Screen.Home.route)
+                                    popUpTo(Screen.Parking.route)
                                 }
                             }
                         },
@@ -133,40 +143,18 @@ fun NavGraph(
         composable(Screen.Onboarding.route) {
             OnboardingScreen(
                 onGetStarted = {
-                    navController.navigate(Screen.AddEditVehicle.createRoute())
+                    navController.navigate(Screen.Vehicle.route)
                 }
             )
         }
 
-        composable(Screen.Home.route) {
-            HomeScreen(
-                onNavigateToAddVehicle = {
-                    navController.navigate(Screen.AddEditVehicle.createRoute())
-                },
-                onNavigateToEditVehicle = { vehicleId ->
-                    navController.navigate(Screen.AddEditVehicle.createRoute(vehicleId))
-                },
-                onNavigateToSpot = { vehicleId ->
-                    navController.navigate(Screen.Spot.createRoute(vehicleId))
-                },
-                onNavigateToSaveSpot = { vehicleId ->
-                    navController.navigate(Screen.SaveSpot.createRoute(vehicleId))
-                },
-                onNavigateToTickets = { vehicleId ->
-                    navController.navigate(Screen.TicketList.createRoute(vehicleId, "UNPAID"))
-                }
-            )
+        composable(Screen.Parking.route) {
+            ParkingScreen(onSaveParking = { navController.navigate(Screen.SaveSpot.route) })
         }
-
 
         composable(
             route = Screen.TicketList.route,
             arguments = listOf(
-                navArgument(Screen.TicketList.ARG_VEHICLE_ID) {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                },
                 navArgument(Screen.TicketList.ARG_STATUS_FILTER) {
                     type = NavType.StringType
                     nullable = true
@@ -187,39 +175,17 @@ fun NavGraph(
             TicketListScreen(
                 onTicketClick = { summonsNumber ->
                     navController.navigate(Screen.TicketDetail.createRoute(summonsNumber))
-                },
-                onNavigateToSettings = {
-                    navController.navigate(Screen.Settings.route)
                 }
             )
         }
 
-        composable(
-            route = Screen.AddEditVehicle.route,
-            arguments = listOf(
-                navArgument(Screen.AddEditVehicle.ARG_VEHICLE_ID) {
-                    type = NavType.StringType
-                    defaultValue = "new"
-                }
-            )
-        ) {
-            AddEditVehicleScreen(
-                onNavigateBack = {
-                    navController.navigateUp()
-                },
-                onVehicleSaved = { isFirstVehicle ->
-                    if (isFirstVehicle) {
-                        navController.navigate(Screen.Home.route) {
+        composable(Screen.Vehicle.route) {
+            VehicleScreen(
+                onBack = { navController.navigateUp() },
+                onSaved = { isFirst ->
+                    if (isFirst) {
+                        navController.navigate(Screen.Parking.route) {
                             popUpTo(Screen.Onboarding.route) { inclusive = true }
-                        }
-                    } else {
-                        navController.navigateUp()
-                    }
-                },
-                onVehicleDeleted = { wasLastVehicle ->
-                    if (wasLastVehicle) {
-                        navController.navigate(Screen.Onboarding.route) {
-                            popUpTo(Screen.Home.route) { inclusive = true }
                         }
                     } else {
                         navController.navigateUp()
@@ -248,36 +214,18 @@ fun NavGraph(
             )
         }
 
-        composable(
-            route = Screen.Spot.route,
-            arguments = listOf(navArgument(Screen.Spot.ARG_VEHICLE_ID) { type = NavType.LongType })
-        ) { entry ->
-            val vehicleId = entry.arguments!!.getLong(Screen.Spot.ARG_VEHICLE_ID)
-            SpotScreen(
-                onBack = { navController.navigateUp() },
-                onSaveSpot = { navController.navigate(Screen.SaveSpot.createRoute(vehicleId)) }
-            )
-        }
-
-        composable(
-            route = Screen.SaveSpot.route,
-            arguments = listOf(navArgument(Screen.SaveSpot.ARG_VEHICLE_ID) { type = NavType.LongType })
-        ) { entry ->
-            val vehicleId = entry.arguments!!.getLong(Screen.SaveSpot.ARG_VEHICLE_ID)
+        composable(Screen.SaveSpot.route) {
             SaveSpotScreen(
                 onBack = { navController.navigateUp() },
-                onSaved = {
-                    navController.navigate(Screen.Spot.createRoute(vehicleId)) {
-                        popUpTo(Screen.Home.route)
-                    }
-                }
+                onSaved = { navController.popBackStack(Screen.Parking.route, inclusive = false) }
             )
         }
 
         composable(Screen.Settings.route) {
             SettingsScreen(
                 dataStore = dataStore,
-                workManagerScheduler = workManagerScheduler
+                workManagerScheduler = workManagerScheduler,
+                onEditVehicle = { navController.navigate(Screen.Vehicle.route) }
             )
         }
     }

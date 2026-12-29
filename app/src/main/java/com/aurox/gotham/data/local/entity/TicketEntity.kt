@@ -2,23 +2,13 @@ package com.aurox.gotham.data.local.entity
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.aurox.gotham.domain.model.LocationStatus
 
 @Entity(
     tableName = "tickets",
-    foreignKeys = [
-        ForeignKey(
-            entity = VehicleEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["vehicle_id"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ],
     indices = [
-        Index(value = ["vehicle_id"]),
         Index(value = ["summons_number"], unique = true)
     ]
 )
@@ -26,9 +16,6 @@ data class TicketEntity(
     @PrimaryKey
     @ColumnInfo(name = "summons_number")
     val summonsNumber: String,
-
-    @ColumnInfo(name = "vehicle_id")
-    val vehicleId: Long,
 
     @ColumnInfo(name = "plate")
     val plate: String,

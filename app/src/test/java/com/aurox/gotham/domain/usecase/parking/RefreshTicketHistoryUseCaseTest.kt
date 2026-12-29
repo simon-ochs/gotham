@@ -23,7 +23,7 @@ class RefreshTicketHistoryUseCaseTest {
     private val now = Instant.parse("2026-12-29T15:00:00Z")
     private val refresh = RefreshTicketHistoryUseCase(history, spots, Clock.fixed(now, ZoneOffset.UTC))
     private val address = ParkingAddress("110", "1 AVENUE", "Manhattan")
-    private val spot = createSpot(1).copy(address = address)
+    private val spot = createSpot().copy(address = address)
     private val times = listOf(LocalDateTime.of(2026, 11, 2, 8, 36))
 
     @Test
@@ -31,7 +31,7 @@ class RefreshTicketHistoryUseCaseTest {
         coEvery { history.ticketTimes(address) } returns times
         refresh(spot)
         refresh(spot.copy(historyFetchedAt = now - Duration.ofDays(7)))
-        coVerify(exactly = 2) { spots.saveHistory(1, address, times, now) }
+        coVerify(exactly = 2) { spots.saveHistory(address, times, now) }
     }
 
     @Test
@@ -45,6 +45,6 @@ class RefreshTicketHistoryUseCaseTest {
     fun `a failed download keeps the saved history`() = runTest {
         coEvery { history.ticketTimes(address) } throws IOException()
         assertTrue(runCatching { refresh(spot) }.exceptionOrNull() is IOException)
-        coVerify(exactly = 0) { spots.saveHistory(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { spots.saveHistory(any(), any(), any()) }
     }
 }

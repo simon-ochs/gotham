@@ -1,12 +1,12 @@
 {
   "formatVersion": 1,
   "database": {
-    "version": 7,
-    "identityHash": "4b05c918604405d024c338a7f8c22ded",
+    "version": 10,
+    "identityHash": "b50a80a484a0c73eafba83e5396aecdc",
     "entities": [
       {
-        "tableName": "vehicles",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `license_plate` TEXT NOT NULL, `state` TEXT NOT NULL, `nickname` TEXT, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL)",
+        "tableName": "vehicle",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `license_plate` TEXT NOT NULL, `state` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -25,60 +25,23 @@
             "columnName": "state",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "nickname",
-            "columnName": "nickname",
-            "affinity": "TEXT",
-            "notNull": false
-          },
-          {
-            "fieldPath": "createdAt",
-            "columnName": "created_at",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "updatedAt",
-            "columnName": "updated_at",
-            "affinity": "INTEGER",
-            "notNull": true
           }
         ],
         "primaryKey": {
-          "autoGenerate": true,
+          "autoGenerate": false,
           "columnNames": [
             "id"
           ]
-        },
-        "indices": [
-          {
-            "name": "index_vehicles_license_plate_state",
-            "unique": true,
-            "columnNames": [
-              "license_plate",
-              "state"
-            ],
-            "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_vehicles_license_plate_state` ON `${TABLE_NAME}` (`license_plate`, `state`)"
-          }
-        ],
-        "foreignKeys": []
+        }
       },
       {
         "tableName": "tickets",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`summons_number` TEXT NOT NULL, `vehicle_id` INTEGER NOT NULL, `plate` TEXT NOT NULL, `state` TEXT NOT NULL, `license_type` TEXT, `issue_date_time` TEXT NOT NULL, `violation` TEXT NOT NULL, `violation_location` TEXT, `fine_amount` REAL NOT NULL, `amount_due` REAL NOT NULL, `adjudication_status` TEXT, `penalty_amount` REAL, `interest_amount` REAL, `payment_amount` REAL, `is_new` INTEGER NOT NULL, `is_paid_override` INTEGER NOT NULL, `paid_override_at` INTEGER, `first_seen_at` INTEGER NOT NULL, `last_updated_at` INTEGER NOT NULL, PRIMARY KEY(`summons_number`), FOREIGN KEY(`vehicle_id`) REFERENCES `vehicles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`summons_number` TEXT NOT NULL, `plate` TEXT NOT NULL, `state` TEXT NOT NULL, `license_type` TEXT, `issue_date_time` TEXT NOT NULL, `violation` TEXT NOT NULL, `violation_location` TEXT, `fine_amount` REAL NOT NULL, `amount_due` REAL NOT NULL, `adjudication_status` TEXT, `penalty_amount` REAL, `interest_amount` REAL, `payment_amount` REAL, `address` TEXT, `latitude` REAL, `longitude` REAL, `location_status` TEXT NOT NULL DEFAULT 'PENDING', `is_new` INTEGER NOT NULL, `is_paid_override` INTEGER NOT NULL, `paid_override_at` INTEGER, `first_seen_at` INTEGER NOT NULL, `last_updated_at` INTEGER NOT NULL, PRIMARY KEY(`summons_number`))",
         "fields": [
           {
             "fieldPath": "summonsNumber",
             "columnName": "summons_number",
             "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "vehicleId",
-            "columnName": "vehicle_id",
-            "affinity": "INTEGER",
             "notNull": true
           },
           {
@@ -96,8 +59,7 @@
           {
             "fieldPath": "licenseType",
             "columnName": "license_type",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "issueDateTime",
@@ -114,8 +76,7 @@
           {
             "fieldPath": "violationLocation",
             "columnName": "violation_location",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "fineAmount",
@@ -132,26 +93,44 @@
           {
             "fieldPath": "adjudicationStatus",
             "columnName": "adjudication_status",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "penaltyAmount",
             "columnName": "penalty_amount",
-            "affinity": "REAL",
-            "notNull": false
+            "affinity": "REAL"
           },
           {
             "fieldPath": "interestAmount",
             "columnName": "interest_amount",
-            "affinity": "REAL",
-            "notNull": false
+            "affinity": "REAL"
           },
           {
             "fieldPath": "paymentAmount",
             "columnName": "payment_amount",
-            "affinity": "REAL",
-            "notNull": false
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "address",
+            "columnName": "address",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "locationStatus",
+            "columnName": "location_status",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'PENDING'"
           },
           {
             "fieldPath": "isNew",
@@ -168,8 +147,7 @@
           {
             "fieldPath": "paidOverrideAt",
             "columnName": "paid_override_at",
-            "affinity": "INTEGER",
-            "notNull": false
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "firstSeenAt",
@@ -192,15 +170,6 @@
         },
         "indices": [
           {
-            "name": "index_tickets_vehicle_id",
-            "unique": false,
-            "columnNames": [
-              "vehicle_id"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_tickets_vehicle_id` ON `${TABLE_NAME}` (`vehicle_id`)"
-          },
-          {
             "name": "index_tickets_summons_number",
             "unique": true,
             "columnNames": [
@@ -208,19 +177,6 @@
             ],
             "orders": [],
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_tickets_summons_number` ON `${TABLE_NAME}` (`summons_number`)"
-          }
-        ],
-        "foreignKeys": [
-          {
-            "table": "vehicles",
-            "onDelete": "CASCADE",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "vehicle_id"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
           }
         ]
       },
@@ -253,15 +209,98 @@
             "summons_number",
             "milestone_day"
           ]
-        },
-        "indices": [],
-        "foreignKeys": []
+        }
+      },
+      {
+        "tableName": "parked_spot",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `street` TEXT NOT NULL, `from_street` TEXT NOT NULL, `to_street` TEXT NOT NULL, `side` TEXT NOT NULL, `rules` TEXT NOT NULL, `house_number` TEXT, `address_street` TEXT, `borough` TEXT, `ticket_times` TEXT NOT NULL, `history_fetched_at` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "street",
+            "columnName": "street",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fromStreet",
+            "columnName": "from_street",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "toStreet",
+            "columnName": "to_street",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "side",
+            "columnName": "side",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rules",
+            "columnName": "rules",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "houseNumber",
+            "columnName": "house_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "addressStreet",
+            "columnName": "address_street",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "borough",
+            "columnName": "borough",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ticketTimes",
+            "columnName": "ticket_times",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "historyFetchedAt",
+            "columnName": "history_fetched_at",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
       }
     ],
-    "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4b05c918604405d024c338a7f8c22ded')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b50a80a484a0c73eafba83e5396aecdc')"
     ]
   }
 }

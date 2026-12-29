@@ -14,9 +14,9 @@ class SaveSpotUseCase @Inject constructor(
     private val spots: ParkedSpotRepository,
     private val alerts: AlertScheduler
 ) {
-    suspend operator fun invoke(vehicleId: Long, coordinates: Coordinates, block: Block, side: BlockSide) {
+    suspend operator fun invoke(coordinates: Coordinates, block: Block, side: BlockSide) {
         val address = findAddress(block, side, coordinates)
-        spots.save(ParkedSpot(vehicleId, coordinates, Blocks.face(block, side), address))
+        spots.save(ParkedSpot(coordinates, Blocks.face(block, side), address))
         alerts.reschedule()
     }
 }

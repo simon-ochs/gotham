@@ -13,7 +13,6 @@ private val ISO_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
 fun TicketEntity.toDomain(): Ticket {
     return Ticket(
         summonsNumber = summonsNumber,
-        vehicleId = vehicleId,
         plate = plate,
         state = state,
         licenseType = licenseType,
@@ -42,7 +41,6 @@ fun TicketEntity.toDomain(): Ticket {
 fun Ticket.toEntity(): TicketEntity {
     return TicketEntity(
         summonsNumber = summonsNumber,
-        vehicleId = vehicleId,
         plate = plate,
         state = state,
         licenseType = licenseType,
@@ -102,10 +100,9 @@ private fun convertToIso8601(dateStr: String?, timeStr: String?): String {
     return "${datePart}T${timePart}"
 }
 
-fun TicketDto.toEntity(vehicleId: Long): TicketEntity {
+fun TicketDto.toEntity(): TicketEntity {
     return TicketEntity(
         summonsNumber = summonsNumber,
-        vehicleId = vehicleId,
         plate = plate ?: "",
         state = state ?: "",
         licenseType = licenseType,
@@ -130,8 +127,8 @@ fun List<TicketEntity>.toDomainList(): List<Ticket> {
     return map { it.toDomain() }
 }
 
-fun List<TicketDto>.toEntityList(vehicleId: Long): List<TicketEntity> {
-    return map { it.toEntity(vehicleId) }
+fun List<TicketDto>.toEntityList(): List<TicketEntity> {
+    return map { it.toEntity() }
 }
 
 private fun normalizeAdjudicationStatus(status: String?): String? {

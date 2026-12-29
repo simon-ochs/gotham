@@ -21,7 +21,7 @@ class SpotFormatTest {
 
     private fun status(day: Int, hour: Int, minute: Int = 0): SpotStatus {
         val now = LocalDateTime.of(2026, 12, day, hour, minute)
-        return SpotStatus(createSpot(1, rule), PostedWindows.find(listOf(rule), now, emptySet()), emptyList(), now)
+        return SpotStatus(createSpot(rule), PostedWindows.find(listOf(rule), now, emptySet()), emptyList(), now)
     }
 
     private fun answer(day: Int, hour: Int, minute: Int = 0) = SpotFormat.answer(status(day, hour, minute))
@@ -51,7 +51,7 @@ class SpotFormatTest {
 
     @Test
     fun `says when tickets are typically issued`() {
-        val spot = createSpot(1, rule)
+        val spot = createSpot(rule)
         fun text(days: Int, spot: ParkedSpot, failed: Boolean = false) =
             SpotFormat.ticketTimes(spot, DayHistory(rule, MONDAY, List(days) { listOf(6, 19) }), RiskLevel.FIVE, failed)
         assertEquals("Tickets are typically issued between 8:36 and 8:49 AM", text(10, spot))

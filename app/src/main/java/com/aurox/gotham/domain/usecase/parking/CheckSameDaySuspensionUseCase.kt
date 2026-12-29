@@ -11,7 +11,7 @@ import java.time.Clock
 import java.time.LocalDateTime
 import javax.inject.Inject
 
-/** Asks 311 about today, and tells anyone who would have had to move. */
+/** Asks 311 about today, and tells the user if they would have had to move. */
 class CheckSameDaySuspensionUseCase @Inject constructor(
     private val spots: ParkedSpotRepository,
     private val suspensions: SuspensionRepository,
@@ -23,10 +23,9 @@ class CheckSameDaySuspensionUseCase @Inject constructor(
         val learned = suspensions.checkToday() ?: return
         if (!settings.alerts.first().any) return
         val now = LocalDateTime.now(clock)
-        spots.spots.first().forEach { spot ->
-            PostedWindows.find(spot.blockFace.rules, now, emptySet())
-                ?.takeIf { it.start.toLocalDate() == learned.date }
-                ?.let { notifier.alert(DueAlert(spot, it, learned)) }
-        }
+        val spot = spots.spot.first() ?: return
+        PostedWindows.find(spot.blockFace.rules, now, emptySet())
+            ?.takeIf { it.start.toLocalDate() == learned.date }
+            ?.let { notifier.alert(DueAlert(spot, it, learned)) }
     }
 }

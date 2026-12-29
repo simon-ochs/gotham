@@ -22,20 +22,12 @@ class NextAlertTest {
     private val soon = mondayDate.atTime(8, 0)
 
     private fun find(
-        spot: ParkedSpot = createSpot(1, monday),
+        spot: ParkedSpot = createSpot(monday),
         settings: AlertSettings = AlertSettings(),
         suspension: Suspension? = null,
         after: LocalDateTime = sunday,
         now: LocalDateTime = after
-    ) = NextAlert.find(listOf(spot), settings, listOfNotNull(suspension).associateBy { it.date }, after, now)
-
-    @Test
-    fun `covers every vehicle due at the same time`() {
-        val spots = listOf(createSpot(1, monday), createSpot(2, monday))
-        val next = NextAlert.find(spots, AlertSettings(), emptyMap(), sunday)!!
-        assertEquals(evening, next.at)
-        assertEquals(listOf(1L, 2L), next.due.map { it.spot.vehicleId })
-    }
+    ) = NextAlert.find(spot, settings, listOfNotNull(suspension).associateBy { it.date }, after, now)
 
     @Test
     fun `alerts the evening before, then half an hour before`() {
@@ -58,14 +50,14 @@ class NextAlertTest {
     fun `an evening alert can come before tonight's window`() {
         val tonight = AlternateSideRule(setOf(MONDAY), LocalTime.of(23, 0), LocalTime.of(23, 30))
         val tomorrow = AlternateSideRule(setOf(TUESDAY), LocalTime.of(8, 30), LocalTime.of(9, 0))
-        val next = find(createSpot(1, tonight, tomorrow), after = sunday.plusDays(1))!!
+        val next = find(createSpot(tonight, tomorrow), after = sunday.plusDays(1))!!
         assertEquals(evening.plusDays(1), next.at)
-        assertEquals(TUESDAY, next.due.single().window.start.dayOfWeek)
+        assertEquals(TUESDAY, next.due.window.start.dayOfWeek)
     }
 
     @Test
     fun `a window just after midnight gets both alerts the day before`() {
-        val midnight = createSpot(1, monday.copy(start = LocalTime.MIDNIGHT, end = LocalTime.of(3, 0)))
+        val midnight = createSpot(monday.copy(start = LocalTime.MIDNIGHT, end = LocalTime.of(3, 0)))
         assertEquals(evening, find(midnight)!!.at)
         assertEquals(sunday.withHour(23).withMinute(30), find(midnight, after = evening)!!.at)
     }
@@ -73,11 +65,11 @@ class NextAlertTest {
     @Test
     fun `a calendar suspension replaces the first alert and drops the second`() {
         val holiday = Suspension(mondayDate, "Snow")
-        assertEquals(holiday, find(suspension = holiday)!!.takeIf { it.at == evening }!!.due.single().suspension)
+        assertEquals(holiday, find(suspension = holiday)!!.takeIf { it.at == evening }!!.due.suspension)
         assertEquals(soon, find(suspension = holiday, settings = AlertSettings(evening = false))!!.at)
         val following = find(suspension = holiday, after = evening)!!
         assertEquals(evening.plusDays(7), following.at)
-        assertNull(following.due.single().suspension)
+        assertNull(following.due.suspension)
     }
 
     @Test
@@ -95,6 +87,6 @@ class NextAlertTest {
     }
 
     @Test
-    fun `nothing is due without spots`() =
-        assertNull(NextAlert.find(emptyList(), AlertSettings(), emptyMap(), sunday))
+    fun `nothing is due without a spot`() =
+        assertNull(NextAlert.find(null, AlertSettings(), emptyMap(), sunday))
 }

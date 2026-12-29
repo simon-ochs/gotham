@@ -6,13 +6,10 @@ import com.aurox.gotham.domain.model.BlockFace
 import com.aurox.gotham.domain.model.Coordinates
 import com.aurox.gotham.domain.model.ParkedSpot
 import com.aurox.gotham.domain.model.Ticket
-import com.aurox.gotham.domain.model.UsState
-import com.aurox.gotham.domain.model.Vehicle
 import java.time.LocalDateTime
 
 fun createTicket(
     summonsNumber: String = "1234567890",
-    vehicleId: Long = 1L,
     plate: String = "ABC1234",
     state: String = "NY",
     licenseType: String? = "PAS",
@@ -30,7 +27,6 @@ fun createTicket(
     lastUpdatedAt: Long = 1000L
 ) = Ticket(
     summonsNumber = summonsNumber,
-    vehicleId = vehicleId,
     plate = plate,
     state = state,
     licenseType = licenseType,
@@ -80,24 +76,7 @@ fun createTicketDto(
     paymentAmount = paymentAmount
 )
 
-fun createVehicle(
-    id: Long = 0L,
-    licensePlate: String = "ABC1234",
-    state: UsState = UsState.NY,
-    nickname: String? = null,
-    createdAt: Long = 1000L,
-    updatedAt: Long = 1000L
-) = Vehicle(
-    id = id,
-    licensePlate = licensePlate,
-    state = state,
-    nickname = nickname,
-    createdAt = createdAt,
-    updatedAt = updatedAt
-)
-
-fun createSpot(vehicleId: Long, vararg rules: AlternateSideRule) = ParkedSpot(
-    vehicleId,
+fun createSpot(vararg rules: AlternateSideRule) = ParkedSpot(
     Coordinates(40.7128, -74.0060),
     BlockFace("1 AVENUE", "EAST 10 STREET", "EAST 11 STREET", "E", rules.toList()),
     address = null

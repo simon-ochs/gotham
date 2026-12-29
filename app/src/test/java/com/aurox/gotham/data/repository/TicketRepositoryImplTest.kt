@@ -47,11 +47,11 @@ class TicketRepositoryImplTest {
                 amountDue = "0.00"
             )
         )
-        coEvery { ticketDao.getSummonsNumbersByVehicle(vehicle.id) } returns listOf(existingTicket.summonsNumber)
+        coEvery { ticketDao.getAllSummonsNumbers() } returns listOf(existingTicket.summonsNumber)
         coEvery { ticketDao.getTicketBySummonsNumber(existingTicket.summonsNumber) } returns existingTicket
         coJustRun { ticketDao.updateTicket(capture(updatedTicketSlot)) }
 
-        val result = repository.syncTicketsForVehicle(vehicle)
+        val result = repository.sync(vehicle)
 
         assertTrue(result is Result.Success)
         assertEquals(false, updatedTicketSlot.captured.isPaidOverride)
@@ -72,11 +72,11 @@ class TicketRepositoryImplTest {
                 amountDue = "65.00"
             )
         )
-        coEvery { ticketDao.getSummonsNumbersByVehicle(vehicle.id) } returns listOf(existingTicket.summonsNumber)
+        coEvery { ticketDao.getAllSummonsNumbers() } returns listOf(existingTicket.summonsNumber)
         coEvery { ticketDao.getTicketBySummonsNumber(existingTicket.summonsNumber) } returns existingTicket
         coJustRun { ticketDao.updateTicket(capture(updatedTicketSlot)) }
 
-        val result = repository.syncTicketsForVehicle(vehicle)
+        val result = repository.sync(vehicle)
 
         assertTrue(result is Result.Success)
         assertEquals(true, updatedTicketSlot.captured.isPaidOverride)
@@ -97,11 +97,11 @@ class TicketRepositoryImplTest {
                 amountDue = "65.00"
             )
         )
-        coEvery { ticketDao.getSummonsNumbersByVehicle(vehicle.id) } returns listOf(existingTicket.summonsNumber)
+        coEvery { ticketDao.getAllSummonsNumbers() } returns listOf(existingTicket.summonsNumber)
         coEvery { ticketDao.getTicketBySummonsNumber(existingTicket.summonsNumber) } returns existingTicket
         coJustRun { ticketDao.updateTicket(capture(updatedTicketSlot)) }
 
-        val result = repository.syncTicketsForVehicle(vehicle)
+        val result = repository.sync(vehicle)
 
         assertTrue(result is Result.Success)
         assertEquals(true, updatedTicketSlot.captured.isPaidOverride)
@@ -111,7 +111,6 @@ class TicketRepositoryImplTest {
 
     private fun testVehicle(): Vehicle {
         return Vehicle(
-            id = 1L,
             licensePlate = "ABC1234",
             state = UsState.NY
         )
@@ -120,7 +119,6 @@ class TicketRepositoryImplTest {
     private fun existingTicket(isPaidOverride: Boolean, paidOverrideAt: Long?): TicketEntity {
         return TicketEntity(
             summonsNumber = "1234567890",
-            vehicleId = 1L,
             plate = "ABC1234",
             state = "NY",
             licenseType = "PAS",

@@ -17,7 +17,7 @@ class RefreshTicketHistoryUseCase @Inject constructor(
         val address = spot.address ?: return
         val now = clock.instant()
         if (spot.historyFetchedAt != null && Duration.between(spot.historyFetchedAt, now) < MAX_AGE) return
-        spots.saveHistory(spot.vehicleId, address, history.ticketTimes(address), now)
+        spots.saveHistory(address, history.ticketTimes(address), now)
     }
 
     private companion object {

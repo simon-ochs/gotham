@@ -8,16 +8,12 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 class CheckForNewTicketsUseCase @Inject constructor(
-    private val vehicleRepository: VehicleRepository,
-    private val ticketRepository: TicketRepository
+    private val vehicles: VehicleRepository,
+    private val tickets: TicketRepository
 ) {
+    /** Returns only the tickets that weren't saved before. */
     suspend operator fun invoke(): Result<List<Ticket>> {
-        val vehicles = vehicleRepository.getAllVehicles().first()
-
-        if (vehicles.isEmpty()) {
-            return Result.Success(emptyList())
-        }
-
-        return ticketRepository.checkForNewTickets(vehicles)
+        val vehicle = vehicles.vehicle.first() ?: return Result.Success(emptyList())
+        return tickets.sync(vehicle)
     }
 }

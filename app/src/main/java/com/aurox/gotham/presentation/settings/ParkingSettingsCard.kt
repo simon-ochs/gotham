@@ -7,10 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
@@ -35,7 +32,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.aurox.gotham.domain.model.AlertSettings
 import com.aurox.gotham.domain.model.RiskLevel
+import com.aurox.gotham.presentation.spot.RISK_TITLE
 import com.aurox.gotham.presentation.spot.SpotFormat
+import com.aurox.gotham.presentation.spot.finePrint
+import com.aurox.gotham.presentation.spot.label
+import com.aurox.gotham.presentation.spot.summary
 import com.aurox.gotham.util.openExactAlarmSettings
 import java.time.LocalTime
 
@@ -53,11 +54,7 @@ fun ParkingSettingsCard(
     val context = LocalContext.current
     var picker by rememberSaveable { mutableStateOf<Picker?>(null) }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(12.dp)
-    ) {
+    Column {
         Setting(
             "Evening before", SpotFormat.time(alerts.eveningTime), alerts.enabled,
             onClick = { picker = Picker.Time },
@@ -73,7 +70,7 @@ fun ParkingSettingsCard(
         )
         Divider()
         Setting(
-            "Risk level", "${state.risk.percent}% at each end of the ticket window", true,
+            RISK_TITLE, "${state.risk.label}. ${state.risk.summary}", true,
             onClick = { picker = Picker.Risk }
         )
         if (!state.exactAlerts) {
@@ -92,7 +89,7 @@ fun ParkingSettingsCard(
             "Before restrictions begin", LEAD_MINUTES, alerts.leadMinutes, { "$it minutes" }, close
         ) { onAlertsChange(alerts.copy(leadMinutes = it)) }
         Picker.Risk -> ChoiceDialog(
-            "Risk at each end", RiskLevel.entries, state.risk, { "${it.percent}%" }, close, onRiskChange
+            RISK_TITLE, RiskLevel.entries, state.risk, RiskLevel::label, close, { it.summary to it.finePrint }, onRiskChange
         )
         null -> Unit
     }
@@ -116,7 +113,7 @@ private fun Setting(
         headlineContent = { Text(title, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)) },
         supportingContent = { Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)) },
         trailingContent = onCheckedChange?.let {
-            { Switch(checked, it, enabled = enabled, colors = gothamSwitchColors()) }
+            { Switch(checked, it, enabled = enabled) }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(enabled = enabled, onClick = onClick)
@@ -130,6 +127,7 @@ private fun <T> ChoiceDialog(
     selected: T,
     label: (T) -> String,
     onClose: () -> Unit,
+    explain: (T) -> Pair<String, String>? = { null },
     onPick: (T) -> Unit
 ) {
     AlertDialog(
@@ -150,7 +148,18 @@ private fun <T> ChoiceDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(option == selected, onClick = null)
-                        Text(label(option))
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val ink = MaterialTheme.colorScheme.onSurface
+                            Text(label(option), style = MaterialTheme.typography.titleMedium, color = ink)
+                            explain(option)?.let { (plain, technical) ->
+                                Text(plain, style = MaterialTheme.typography.bodyMedium, color = ink)
+                                Text(
+                                    technical,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
             }

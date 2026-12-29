@@ -12,19 +12,19 @@ import java.time.Clock
 import java.time.LocalDateTime
 import javax.inject.Inject
 
-/** Each parked spot's next posted window by vehicle ID, kept current as time passes. */
+/** The parked spot's next posted window, or null when nothing is saved. Kept current as time passes. */
 class ObserveSpotStatusUseCase @Inject constructor(
     private val spots: ParkedSpotRepository,
     private val suspensions: SuspensionRepository,
     private val clock: Clock
 ) {
-    operator fun invoke(): Flow<Map<Long, SpotStatus>> =
-        combine(spots.spots, suspensions.suspensions, minutes()) { spots, suspended, now ->
-            spots.associate { spot ->
+    operator fun invoke(): Flow<SpotStatus?> =
+        combine(spots.spot, suspensions.suspensions, minutes()) { spot, suspended, now ->
+            spot?.let {
                 val rules = spot.blockFace.rules
                 val window = PostedWindows.find(rules, now, suspended.keys)
                 val skipped = window?.let { PostedWindows.skipped(rules, now, it, suspended.keys) }.orEmpty()
-                spot.vehicleId to SpotStatus(spot, window, skipped.map(suspended::getValue), now)
+                SpotStatus(spot, window, skipped.map(suspended::getValue), now)
             }
         }
 

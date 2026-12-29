@@ -124,8 +124,7 @@ fun TicketChart(history: DayHistory, risk: RiskLevel, detailed: Boolean) {
         }
         if (detailed) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Window at", style = labels, color = muted)
-                levels.forEach { Key(it.color, "${it.percent}%") }
+                levels.forEach { Key(it.color, it.label) }
                 Key(ChartOutside, "Outside")
             }
         }

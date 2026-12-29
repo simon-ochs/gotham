@@ -6,7 +6,6 @@ import java.util.Locale
 
 data class Ticket(
     val summonsNumber: String,
-    val vehicleId: Long,
     val plate: String,
     val state: String,
     val licenseType: String?,

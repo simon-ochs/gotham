@@ -23,7 +23,7 @@ import androidx.navigation.compose.rememberNavController
 import com.aurox.gotham.data.worker.WorkManagerScheduler
 import com.aurox.gotham.presentation.navigation.NavGraph
 import com.aurox.gotham.presentation.navigation.Screen
-import com.aurox.gotham.presentation.onboarding.OnboardingViewModel
+import com.aurox.gotham.presentation.navigation.AppViewModel
 import com.aurox.gotham.presentation.theme.GothamTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var dataStore: DataStore<Preferences>
     @Inject lateinit var workManagerScheduler: WorkManagerScheduler
 
-    private val onboardingViewModel: OnboardingViewModel by viewModels()
+    private val appViewModel: AppViewModel by viewModels()
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -54,21 +54,23 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    val hadVehicles by onboardingViewModel.hadVehicles.collectAsStateWithLifecycle()
-                    val showHome = hadVehicles ?: return@Surface
+                    val hadVehicle by appViewModel.hadVehicle.collectAsStateWithLifecycle()
+                    val showParking = hadVehicle ?: return@Surface
+                    val unseenTickets by appViewModel.unseenTickets.collectAsStateWithLifecycle()
                     val navController = rememberNavController()
 
                     LaunchedEffect(navigateTo) {
-                        navigateTo?.takeIf { showHome }?.let { route ->
+                        navigateTo?.takeIf { showParking }?.let { route ->
                             navController.navigate(route) {
-                                popUpTo(Screen.Home.route) { inclusive = false }
+                                popUpTo(Screen.Parking.route) { inclusive = false }
                             }
                         }
                     }
 
                     NavGraph(
                         navController = navController,
-                        startDestination = if (showHome) Screen.Home.route else Screen.Onboarding.route,
+                        startDestination = if (showParking) Screen.Parking.route else Screen.Onboarding.route,
+                        unseenTickets = unseenTickets,
                         dataStore = dataStore,
                         workManagerScheduler = workManagerScheduler
                     )

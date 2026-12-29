@@ -21,7 +21,7 @@ class SuspensionCheckTest {
         rule: AlternateSideRule = this.rule,
         settings: AlertSettings = AlertSettings(),
         suspensions: Map<LocalDate, Suspension> = emptyMap()
-    ) = SuspensionCheck.next(listOf(createSpot(1, rule)), settings, suspensions, sunday)
+    ) = SuspensionCheck.next(createSpot(rule), settings, suspensions, sunday)
 
     @Test
     fun `asks 15 minutes before the last alert`() {

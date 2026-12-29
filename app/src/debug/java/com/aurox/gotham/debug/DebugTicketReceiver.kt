@@ -61,7 +61,7 @@ class DebugTicketReceiver : BroadcastReceiver() {
         }
     }
 
-    /** Shows the notification for each spot's next posted window now, without changing any saved data. */
+    /** Shows the notification for the spot's next posted window now, without changing any saved data. */
     private fun handleTriggerParking(context: Context, suspensionReason: String?) {
         val entryPoint = EntryPointAccessors.fromApplication(
             context.applicationContext,
@@ -71,15 +71,16 @@ class DebugTicketReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val spots = entryPoint.parkedSpotRepository().spots.first()
-                if (spots.isEmpty()) Log.d(TAG, "No parked spots, skipping notification")
-                spots.forEach { spot ->
-                    val now = LocalDateTime.now(entryPoint.clock())
-                    val window = PostedWindows.find(spot.blockFace.rules, now, emptySet()) ?: return@forEach
-                    val suspension = suspensionReason?.let { Suspension(window.start.toLocalDate(), it) }
-                    entryPoint.parkingNotifier().alert(DueAlert(spot, window, suspension))
-                    Log.d(TAG, "Parking notification sent for vehicle ${spot.vehicleId}")
+                val spot = entryPoint.parkedSpotRepository().spot.first()
+                val now = LocalDateTime.now(entryPoint.clock())
+                val window = spot?.let { PostedWindows.find(it.blockFace.rules, now, emptySet()) }
+                if (window == null) {
+                    Log.d(TAG, "No parked spot with a posted window, skipping notification")
+                    return@launch
                 }
+                val suspension = suspensionReason?.let { Suspension(window.start.toLocalDate(), it) }
+                entryPoint.parkingNotifier().alert(DueAlert(spot, window, suspension))
+                Log.d(TAG, "Parking notification sent")
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to trigger parking notification", e)
             } finally {
@@ -188,7 +189,7 @@ class DebugTicketReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val vehicle = entryPoint.vehicleDao().getVehicleByPlate(plate)
+                val vehicle = entryPoint.vehicleDao().observe().first()?.takeIf { it.licensePlate == plate }
                 if (vehicle == null) {
                     Log.e(TAG, "Vehicle not found for plate: $plate")
                     return@launch
@@ -198,7 +199,6 @@ class DebugTicketReceiver : BroadcastReceiver() {
                 val tickets = (1..ticketCount).map { index ->
                     createTicketEntity(
                         index = index,
-                        vehicleId = vehicle.id,
                         plate = vehicle.licensePlate,
                         state = vehicle.state,
                         fineAmount = fineAmount,
@@ -223,7 +223,6 @@ class DebugTicketReceiver : BroadcastReceiver() {
 
     private fun createTicketEntity(
         index: Int,
-        vehicleId: Long,
         plate: String,
         state: String,
         fineAmount: Double,
@@ -232,7 +231,6 @@ class DebugTicketReceiver : BroadcastReceiver() {
     ): TicketEntity {
         return TicketEntity(
             summonsNumber = "TEST${System.currentTimeMillis()}$index",
-            vehicleId = vehicleId,
             plate = plate,
             state = state,
             licenseType = "PAS",
@@ -252,7 +250,6 @@ class DebugTicketReceiver : BroadcastReceiver() {
     private fun TicketEntity.toDomainTicket(): Ticket {
         return Ticket(
             summonsNumber = summonsNumber,
-            vehicleId = vehicleId,
             plate = plate,
             state = state,
             licenseType = licenseType,

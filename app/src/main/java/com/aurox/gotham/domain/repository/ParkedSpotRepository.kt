@@ -7,7 +7,8 @@ import java.time.Instant
 import java.time.LocalDateTime
 
 interface ParkedSpotRepository {
-    val spots: Flow<List<ParkedSpot>>
+    /** Where the vehicle is parked, or null when nothing is saved. */
+    val spot: Flow<ParkedSpot?>
     suspend fun save(spot: ParkedSpot)
 
     /** Updates only the rules. False if the vehicle is no longer parked on that side of the block. */
@@ -17,7 +18,7 @@ interface ParkedSpotRepository {
     suspend fun saveAddress(spot: ParkedSpot, address: ParkingAddress)
 
     /** Does nothing if the vehicle is no longer parked at [address]. */
-    suspend fun saveHistory(vehicleId: Long, address: ParkingAddress, ticketTimes: List<LocalDateTime>, fetchedAt: Instant)
+    suspend fun saveHistory(address: ParkingAddress, ticketTimes: List<LocalDateTime>, fetchedAt: Instant)
 
-    suspend fun delete(vehicleId: Long)
+    suspend fun delete()
 }

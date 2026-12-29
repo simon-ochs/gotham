@@ -3,16 +3,23 @@ package com.aurox.gotham.presentation.spot
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -21,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,16 +45,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aurox.gotham.R
 import com.aurox.gotham.domain.model.Block
 import com.aurox.gotham.domain.model.BlockSide
 import com.aurox.gotham.domain.model.Coordinates
+import com.aurox.gotham.presentation.components.GothamTopBar
+import com.aurox.gotham.presentation.components.PrimaryButton
+import com.aurox.gotham.presentation.components.StreetSign
+import com.aurox.gotham.presentation.theme.Paint
+import com.aurox.gotham.presentation.theme.SignRed
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
@@ -81,7 +94,7 @@ fun SaveSpotScreen(
         }
     }
 
-    Scaffold(topBar = { SpotTopBar("SAVE SPOT", state.vehicleName, onBack) }) { insets ->
+    Scaffold(topBar = { GothamTopBar(stringResource(R.string.parking_save), onBack = onBack) }) { insets ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -126,25 +139,72 @@ private fun ChooseSide(block: Block, onSave: (Block, BlockSide) -> Unit, onWrong
     ) {
         BlockName(block)
         Text("Which side are you on?", style = MaterialTheme.typography.titleMedium)
-        block.sides.forEach { side ->
-            Button(
-                onClick = { onSave(block, side) },
-                enabled = side.rules.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        SpotFormat.side(side.side),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    if (side.rules.isEmpty()) Text("No alternate side signs listed")
-                    side.rules.forEach { Text(SpotFormat.describe(it), textAlign = TextAlign.Center) }
-                }
+        BlockSides(block) { onSave(block, it) }
+        TextButton(onClick = onWrongBlock, modifier = Modifier.fillMaxWidth()) { Text("Wrong block?") }
+    }
+}
+
+/** Lays the sides out as they are on a map, with the street between them. */
+@Composable
+private fun BlockSides(block: Block, onPick: (BlockSide) -> Unit) {
+    val sides = block.sides.sortedBy { "NW".indexOf(it.side).let { index -> if (index < 0) 2 else index } }
+    if (sides.map { it.side } == listOf("W", "E")) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            SideSign(sides[0], Modifier.weight(1f).fillMaxHeight(), onPick)
+            Road(Modifier.width(48.dp).fillMaxHeight(), vertical = true)
+            SideSign(sides[1], Modifier.weight(1f).fillMaxHeight(), onPick)
+        }
+    } else {
+        Column {
+            sides.forEachIndexed { index, side ->
+                if (index > 0) Road(Modifier.fillMaxWidth().height(56.dp), vertical = false)
+                SideSign(side, Modifier.fillMaxWidth(), onPick)
             }
         }
-        TextButton(onClick = onWrongBlock, modifier = Modifier.fillMaxWidth()) { Text("Wrong block?") }
+    }
+}
+
+@Composable
+private fun SideSign(side: BlockSide, modifier: Modifier, onPick: (BlockSide) -> Unit) {
+    val type = MaterialTheme.typography
+    if (side.rules.isEmpty()) {
+        Column(
+            modifier
+                .heightIn(min = 112.dp)
+                .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(SpotFormat.side(side.side), style = type.titleLarge)
+            Text(
+                "No alternate side signs listed",
+                style = type.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
+    StreetSign(SignRed, modifier.heightIn(min = 112.dp), onClick = { onPick(side) }) {
+        Text(SpotFormat.side(side.side), style = type.titleLarge)
+        side.rules.forEach {
+            Text(SpotFormat.days(it), Modifier.padding(top = 10.dp), style = type.labelLarge)
+            Text(SpotFormat.hours(it.start, it.end), style = type.labelLarge)
+        }
+    }
+}
+
+@Composable
+private fun Road(modifier: Modifier, vertical: Boolean) {
+    val line = MaterialTheme.colorScheme.onSurfaceVariant
+    Canvas(modifier) {
+        val dash = 14.dp.toPx()
+        drawLine(
+            line,
+            start = if (vertical) Offset(center.x, 0f) else Offset(0f, center.y),
+            end = if (vertical) Offset(center.x, size.height) else Offset(size.width, center.y),
+            strokeWidth = 3.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))
+        )
     }
 }
 
@@ -189,7 +249,7 @@ private fun ColumnScope.ChooseBlock(
         keyboardActions = KeyboardActions(onSearch = { submit() })
     )
     Text("Or move the map until the pin is in the middle of your block.")
-    Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
+    Box(Modifier.weight(1f).fillMaxWidth().clip(MaterialTheme.shapes.medium)) {
         GoogleMap(
             modifier = Modifier.matchParentSize(),
             cameraPositionState = camera,
@@ -199,12 +259,11 @@ private fun ColumnScope.ChooseBlock(
         Icon(
             Icons.Default.Place,
             contentDescription = "Pin",
-            tint = MaterialTheme.colorScheme.error,
+            tint = Paint,
             modifier = Modifier.align(Alignment.Center).offset(y = (-24).dp).size(48.dp)
         )
     }
-    Button(
-        onClick = { camera.position.target.let { onPin(Coordinates(it.latitude, it.longitude)) } },
-        modifier = Modifier.fillMaxWidth()
+    PrimaryButton(
+        onClick = { camera.position.target.let { onPin(Coordinates(it.latitude, it.longitude)) } }
     ) { Text("Use this block") }
 }
