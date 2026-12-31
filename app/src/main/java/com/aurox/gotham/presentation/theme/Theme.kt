@@ -12,13 +12,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Paint,
+    primary = Envelope,
     onPrimary = Asphalt,
-    primaryContainer = Paint,
+    primaryContainer = Envelope,
     onPrimaryContainer = Asphalt,
-    secondary = Paint,
+    secondary = Envelope,
     onSecondary = Asphalt,
-    secondaryContainer = Paint,
+    secondaryContainer = Envelope,
     onSecondaryContainer = Asphalt,
     tertiary = Envelope,
     onTertiary = Asphalt,
