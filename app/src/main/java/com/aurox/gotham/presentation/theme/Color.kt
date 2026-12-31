@@ -13,7 +13,7 @@ val Paint = Color(0xFFF5F6F3)
 val SignGreen = Color(0xFF00603B)
 val SignRed = Color(0xFFB3121D)
 
-// Ticket envelopes: only for tickets and money owed
+// Ticket envelopes: tickets, money owed, and controls that are on, selected or tappable
 val Envelope = Color(0xFFFF8F2B)
 
 val ErrorOnAsphalt = Color(0xFFFF9C92)

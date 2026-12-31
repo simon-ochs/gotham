@@ -60,7 +60,7 @@ import com.aurox.gotham.domain.model.Coordinates
 import com.aurox.gotham.presentation.components.GothamTopBar
 import com.aurox.gotham.presentation.components.PrimaryButton
 import com.aurox.gotham.presentation.components.StreetSign
-import com.aurox.gotham.presentation.theme.Paint
+import com.aurox.gotham.presentation.theme.Envelope
 import com.aurox.gotham.presentation.theme.SignRed
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -259,7 +259,7 @@ private fun ColumnScope.ChooseBlock(
         Icon(
             Icons.Default.Place,
             contentDescription = "Pin",
-            tint = Paint,
+            tint = Envelope,
             modifier = Modifier.align(Alignment.Center).offset(y = (-24).dp).size(48.dp)
         )
     }

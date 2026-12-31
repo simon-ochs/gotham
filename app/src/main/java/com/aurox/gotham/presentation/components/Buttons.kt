@@ -21,7 +21,16 @@ fun PrimaryButton(
     modifier: Modifier = Modifier.fillMaxWidth(),
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
-) = Button(onClick, modifier.heightIn(min = 56.dp), enabled, shape = MaterialTheme.shapes.medium) {
+) = Button(
+    onClick,
+    modifier.heightIn(min = 56.dp),
+    enabled,
+    shape = MaterialTheme.shapes.medium,
+    colors = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.onSurface,
+        contentColor = MaterialTheme.colorScheme.surface
+    )
+) {
     ProvideTextStyle(LocalTextStyle.current.merge(MaterialTheme.typography.titleMedium)) { content() }
 }
 

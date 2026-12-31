@@ -35,6 +35,7 @@ import com.aurox.gotham.presentation.spot.ParkingScreen
 import com.aurox.gotham.presentation.spot.SaveSpotScreen
 import com.aurox.gotham.presentation.theme.Asphalt
 import com.aurox.gotham.presentation.theme.Envelope
+import com.aurox.gotham.presentation.theme.Paint
 import com.aurox.gotham.presentation.ticket.detail.TicketDetailScreen
 import com.aurox.gotham.presentation.ticket.list.TicketListScreen
 import com.aurox.gotham.presentation.vehicle.VehicleScreen
@@ -100,7 +101,11 @@ fun NavGraph(
                             BadgedBox(
                                 badge = {
                                     if (unseenTickets > 0) {
-                                        Badge(containerColor = Envelope, contentColor = Asphalt) { Text("$unseenTickets") }
+                                        val onTickets = currentRoute?.startsWith("ticket_list") == true
+                                        Badge(
+                                            containerColor = if (onTickets) Paint else Envelope,
+                                            contentColor = Asphalt
+                                        ) { Text("$unseenTickets") }
                                     }
                                 }
                             ) {
