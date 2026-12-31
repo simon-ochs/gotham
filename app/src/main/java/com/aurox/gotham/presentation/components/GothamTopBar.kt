@@ -22,7 +22,11 @@ fun GothamTopBar(
     val type = MaterialTheme.typography
     TopAppBar(
         title = {
-            Text(title, style = if (onBack == null) type.headlineMedium else type.titleLarge)
+            Text(
+                title,
+                style = if (onBack == null) type.headlineMedium else type.titleLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
         },
         navigationIcon = {
             onBack?.let {
