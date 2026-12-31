@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -35,8 +36,8 @@ import com.aurox.gotham.presentation.components.PrimaryButton
 import com.aurox.gotham.presentation.components.SecondaryButton
 import com.aurox.gotham.util.openExactAlarmSettings
 
-/** Most of the screen the panel may take before it scrolls, so the map always shows. */
-private const val PANEL_SHARE = 0.72f
+/** The map fills what the panel leaves. The panel scrolls only if the map would get shorter than this. */
+private val MIN_MAP_HEIGHT = 120.dp
 
 @Composable
 fun ParkingScreen(onSaveParking: () -> Unit, viewModel: ParkingViewModel = hiltViewModel()) {
@@ -50,7 +51,7 @@ fun ParkingScreen(onSaveParking: () -> Unit, viewModel: ParkingViewModel = hiltV
     LaunchedEffect(empty, canLocate) { if (empty && canLocate) viewModel.locate() }
 
     BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding()) {
-        val panelHeight = maxHeight * PANEL_SHARE
+        val panelHeight = (maxHeight - MIN_MAP_HEIGHT).coerceAtLeast(0.dp)
         Column {
             ParkingMap(status, here, canLocate, Modifier.weight(1f).fillMaxWidth())
             Column(
