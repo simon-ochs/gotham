@@ -3,9 +3,9 @@
 A native Android app (Kotlin) that helps NYC drivers avoid alternate side tickets and keep track of the ones they have. Save where you parked to see when restrictions begin and when tickets are usually written on that block.
 
 <p align="center">
-  <img src="assets/store-listing/v1/3.png" width="30%" alt="Tickets screen with new tickets highlighted">
-  <img src="assets/store-listing/v1/7.png" width="30%" alt="Sample summons image for a ticket">
-  <img src="assets/store-listing/v1/6.png" width="30%" alt="Map of ticket locations">
+  <img src="assets/store-listing/v2/1.png" width="30%" alt="Parked spot on a map with when restrictions begin">
+  <img src="assets/store-listing/v2/3.png" width="30%" alt="Chart of when tickets are usually written on the block">
+  <img src="assets/store-listing/v2/5.png" width="30%" alt="Ticket list with total owed">
 </p>
 
 ## Features
